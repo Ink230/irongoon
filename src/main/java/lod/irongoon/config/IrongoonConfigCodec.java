@@ -284,6 +284,9 @@ public final class IrongoonConfigCodec {
                 case "speedStatPerLevel" -> SpeedStatPerLevel.valueOf(value);
                 case "characterElements" -> CharacterElements.valueOf(value);
                 case "enableAllCharacters" -> EnableAllCharacters.valueOf(value);
+                case "partyRecruitment" -> PartyRecruitment.valueOf(value);
+                case "partyRecruitmentReplacements" -> PartyRecruitmentReplacements.valueOf(value);
+                case "partyRecruitmentTemporaryRemovals" -> PartyRecruitmentTemporaryRemovals.valueOf(value);
                 case "battleParty" -> BattleParty.valueOf(value);
                 case "enableAllDragoons" -> EnableAllDragoons.valueOf(value);
                 case "dragoonElements" -> DragoonElements.valueOf(value);

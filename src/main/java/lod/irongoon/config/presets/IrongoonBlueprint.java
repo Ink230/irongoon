@@ -21,6 +21,9 @@ characterNoElement: FALSE
 characterElementOverride: [] # positional (ex dart first): ["skip", "fire", "water", "wind", "earth", "dark", "light", "thunder", "noelement", "divine"]
 # Party
 enableAllCharacters: PERMANENTLY # only works on new campaign start
+partyRecruitment: STOCK
+partyRecruitmentReplacements: REPLACE
+partyRecruitmentTemporaryRemovals: STORY_CONTROLLED
 battleParty: RANDOM_BATTLE
 battlePartyOverride: [] # slot0: rose, slot1: meru, slot2: randomized would be ex: [3, 6]
 battlePartySize: 3

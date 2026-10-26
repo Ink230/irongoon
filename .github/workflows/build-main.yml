@@ -64,6 +64,8 @@ jobs:
           cp "sc/build/libs/lod-game-${SC_SHA}.jar" lod-game-snapshot-2.jar
           java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon compileJava assemble shadowJar
           python .github/scripts/package_bundles.py mod --jar "build/libs/irongoon-${GITHUB_SHA}-all.jar" --version "$VERSION"
+      - name: Verify native story recruitment and save compatibility
+        run: python tools/verify_party_recruitment.py --sc-distribution sc/build/libs
       - uses: actions/upload-artifact@v4
         with:
           name: irongoon-main-v${{ steps.metadata.outputs.version }}

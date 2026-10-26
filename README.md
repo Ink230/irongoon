@@ -13,6 +13,28 @@ Start with the included default configuration, then customize it through Irongoo
 
 See the [Wiki Config Reference](https://github.com/Ink230/irongoon/wiki/Config-Reference) for individual settings, use the optional config builder at [dragoonmods.com](https://dragoonmods.com/), or configure a preset in-game.
 
+## Story recruitment shuffle
+
+In the native Irongoon configuration screen, open **PARTY** and select **Party Recruitment: RANDOM CAMPAIGN**. The campaign seed assigns all nine characters, including the starter, to the original story recruitment positions. Cutscene actors and dialogue remain unchanged.
+
+```yaml
+enableAllCharacters: STOCK
+partyRecruitment: RANDOM_CAMPAIGN
+partyRecruitmentReplacements: REPLACE
+partyRecruitmentTemporaryRemovals: STORY_CONTROLLED
+battleParty: STOCK
+```
+
+- `REPLACE` removes the outgoing assigned character at the Lavitz/Albert and Shana/Miranda handoffs; `RETAIN_AND_ADD` keeps them and unlocks the successor, allowing all nine characters in the available roster without increasing active battle-party size
+- `STORY_CONTROLLED` follows temporary story absences for the assigned character; `IGNORED` keeps them available
+- Either non-stock `enableAllCharacters` mode takes precedence: all nine characters are available from campaign start, recruitment cannot lock them, and neither temporary nor successor removals take them away
+- Recruits inherit the story position's prepared level, XP, and equipment, including equipment normally restricted by gender or character. They keep their own identity and additions. Ordinary equipment-menu restrictions still apply after removing inherited gear
+- These settings require a new campaign. The mapping and story progress are saved with each save; changing the recruitment settings or seed for an existing mapped save is rejected
+
+Omitted recruitment settings default to stock behavior for existing profiles and saves. Battle Party and Dragoon-access settings remain separate.
+
+For repeatable, headless checks against a matching SC distribution, build `assemble shadowJar`, then run `python tools/verify_party_recruitment.py --sc-distribution <SC distribution path>`. This runs actual SC script VM operations and binary save/load checks in an isolated directory under `build`; it does not replace visual gameplay QA.
+
 # Builds & Releases
 
 ### [Latest Irongoon Build](https://github.com/Ink230/irongoon/releases/tag/irongoon-latest)

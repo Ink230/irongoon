@@ -67,7 +67,7 @@ public final class IrongoonConfigSchema {
     public static final List<String> KEYS = List.of(("""
         publicSeed,useRandomSeedOnNewCampaign,csvDataOverrides,
 
-        bodyTotalStatsPerLevel,bodyTotalStatsBounds,bodyTotalStatsDistributionPerLevel,hpStatPerLevel,hpStatUpperPercentBound,hpStatLowerPercentBound,speedStatPerLevel,speedStatUpperPercentBound,speedStatLowerPercentBound,characterElements,characterNoElement,characterElementOverride,enableAllCharacters,battleParty,battlePartyOverride,battlePartySize,battlePartyPool,battlePartyDuplicates,
+        bodyTotalStatsPerLevel,bodyTotalStatsBounds,bodyTotalStatsDistributionPerLevel,hpStatPerLevel,hpStatUpperPercentBound,hpStatLowerPercentBound,speedStatPerLevel,speedStatUpperPercentBound,speedStatLowerPercentBound,characterElements,characterNoElement,characterElementOverride,enableAllCharacters,partyRecruitment,partyRecruitmentReplacements,partyRecruitmentTemporaryRemovals,battleParty,battlePartyOverride,battlePartySize,battlePartyPool,battlePartyDuplicates,
         enableAllDragoons,dragoonTotalStatsPerLevel,dragoonStatsBounds,dragoonTotalStatsDistributionPerLevel,dragoonElements,dragoonNoElement,dragoonElementOverride,
         monsterTotalStatsPerLevel,totalStatsMonstersUpperPercentBound,totalStatsMonstersLowerPercentBound,monsterDefenseFloor,monsterMagicDefenseFloor,hpStatMonsters,hpStatMonstersUpperPercentBound,hpStatMonstersLowerPercentBound,speedStatMonsters,speedStatMonstersUpperBound,speedStatMonstersLowerBound,statsVarianceMonsters,monsterElements,noElementMonsters,
         shopAvailability,shopQuantity,shopQuantityUpperBound,shopQuantityLowerBound,shopQuantityLogic,shopContents,shopContentsItemPool,shopContentsEquipmentPool,shopContentsRecalled,shopDuplicates,itemCarryLimit,battleStage,battleStageList,battleMusic,escapeChance,escapeChanceUpperBound,escapeChanceLowerBound
@@ -86,9 +86,9 @@ public final class IrongoonConfigSchema {
     private static final Map<String, Setting> SETTINGS = buildSettings();
 
     static {
-        if(KEYS.size() != 59 || KEY_SET.size() != 59) throw new IllegalStateException("Irongoon config schema must contain exactly 59 unique keys");
-        if(BLUEPRINT_VALUES.size() != 59 || !BLUEPRINT_VALUES.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config blueprint must contain every canonical setting exactly once");
-        if(SETTINGS.size() != 59 || !SETTINGS.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config metadata must contain every canonical setting exactly once");
+        if(KEYS.size() != 62 || KEY_SET.size() != 62) throw new IllegalStateException("Irongoon config schema must contain exactly 62 unique keys");
+        if(BLUEPRINT_VALUES.size() != 62 || !BLUEPRINT_VALUES.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config blueprint must contain every canonical setting exactly once");
+        if(SETTINGS.size() != 62 || !SETTINGS.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config metadata must contain every canonical setting exactly once");
     }
 
     private IrongoonConfigSchema() {}
@@ -127,7 +127,7 @@ public final class IrongoonConfigSchema {
         if(key.equals("itemCarryLimit")) return Section.ITEMS;
         if(key.startsWith("battleStage") || key.startsWith("battleMusic") || key.startsWith("escapeChance")) return Section.ENCOUNTERS;
         if(key.startsWith("character")) return Section.CHARACTER_ELEMENTS;
-        if(key.startsWith("battleParty") || key.equals("enableAllCharacters")) return Section.PARTY;
+        if(key.startsWith("battleParty") || key.startsWith("partyRecruitment") || key.equals("enableAllCharacters")) return Section.PARTY;
         if(key.contains("Stat") || key.startsWith("bodyTotal") || key.startsWith("speed")) return Section.CHARACTER_STATS;
         return Section.GENERAL;
     }
@@ -142,7 +142,7 @@ public final class IrongoonConfigSchema {
     }
 
     private static Lifecycle lifecycle(final String key) {
-        if(key.equals("enableAllCharacters") || key.equals("enableAllDragoons")) return Lifecycle.NEW_CAMPAIGN_ONLY;
+        if(key.equals("enableAllCharacters") || key.equals("enableAllDragoons") || key.startsWith("partyRecruitment")) return Lifecycle.NEW_CAMPAIGN_ONLY;
         if(key.startsWith("escapeChance")) return Lifecycle.INACTIVE;
         if(section(key) == Section.MONSTER_STATS_AND_ELEMENTS || key.startsWith("shop") || key.startsWith("item") || key.startsWith("battle")) return Lifecycle.NEXT_OWNING_EVENT;
         return Lifecycle.REBUILT_ON_LOAD;
@@ -255,6 +255,9 @@ public final class IrongoonConfigSchema {
             case "speedStatPerLevel" -> SpeedStatPerLevel.class;
             case "characterElements" -> CharacterElements.class;
             case "enableAllCharacters" -> EnableAllCharacters.class;
+            case "partyRecruitment" -> PartyRecruitment.class;
+            case "partyRecruitmentReplacements" -> PartyRecruitmentReplacements.class;
+            case "partyRecruitmentTemporaryRemovals" -> PartyRecruitmentTemporaryRemovals.class;
             case "battleParty" -> BattleParty.class;
             case "enableAllDragoons" -> EnableAllDragoons.class;
             case "dragoonElements" -> DragoonElements.class;
@@ -317,6 +320,9 @@ public final class IrongoonConfigSchema {
     }
 
     private static String help(final String key) {
+        if(key.equals("partyRecruitment")) return "Shuffle all nine story recruitment positions, including the starting character, once per campaign. Unlock All Characters takes precedence. New campaign only.";
+        if(key.equals("partyRecruitmentReplacements")) return "Replace the outgoing recruit or retain them and add the successor. Unlock All Characters prevents removals. New campaign only.";
+        if(key.equals("partyRecruitmentTemporaryRemovals")) return "Follow temporary story absences for the assigned character, or ignore them. Unlock All Characters prevents removals. New campaign only.";
         final String label = key.replaceAll("([a-z])([A-Z])", "$1 $2");
         return Character.toUpperCase(label.charAt(0)) + label.substring(1) + ". " + lifecycle(key).name().replace('_', ' ').toLowerCase(java.util.Locale.ROOT) + ".";
     }

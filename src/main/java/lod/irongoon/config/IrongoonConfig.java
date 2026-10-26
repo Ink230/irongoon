@@ -75,6 +75,9 @@ public class IrongoonConfig {
     public boolean dragoonNoElement;
     public List<String> dragoonElementOverride;
     public EnableAllCharacters enableAllCharacters;
+    public PartyRecruitment partyRecruitment;
+    public PartyRecruitmentReplacements partyRecruitmentReplacements;
+    public PartyRecruitmentTemporaryRemovals partyRecruitmentTemporaryRemovals;
     public BattleParty battleParty;
     public List<Integer> battlePartyOverride;
     public int battlePartySize;

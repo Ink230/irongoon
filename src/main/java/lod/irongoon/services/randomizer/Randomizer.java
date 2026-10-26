@@ -45,6 +45,7 @@ public class Randomizer {
     private static final IrongoonConfig config = IrongoonConfig.getInstance();
     private static final SeedRandomizer seedRandomizer = SeedRandomizer.getInstance();
     private final CharacterStatsRandomizer characterStatsRandomizer = CharacterStatsRandomizer.getInstance();
+    private final PartyRecruitmentRandomizer partyRecruitmentRandomizer = PartyRecruitmentRandomizer.getInstance();
     private final CharacterHPRandomizer characterHPRandomizer = CharacterHPRandomizer.getInstance();
   private final CharacterSpeedRandomizer characterSpeedRandomizer = CharacterSpeedRandomizer.getInstance();
   private final DragoonStatsRandomizer dragoonStatsRandomizer = DragoonStatsRandomizer.getInstance();
@@ -384,6 +385,13 @@ public class Randomizer {
         if(config.enableAllCharacters == EnableAllCharacters.STORY_CONTROLLED && (currentPartyFlags & 0x3) == 0x3) return partyFlags | 0x3;
 
         return partyFlags;
+    }
+
+    public int[] doPartyRecruitment(final int characterCount) {
+        return switch(config.partyRecruitment) {
+            case STOCK -> this.partyRecruitmentRandomizer.maintainStock(characterCount);
+            case RANDOM_CAMPAIGN -> this.partyRecruitmentRandomizer.randomizeCampaign(characterCount);
+        };
     }
 
     public int doPrimaryPartyChange(
