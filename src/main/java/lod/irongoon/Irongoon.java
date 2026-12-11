@@ -18,6 +18,7 @@ import legend.game.modding.events.battle.MonsterStatsEvent;
 import legend.game.modding.events.battle.ResolveSpellDescriptionEvent;
 import legend.game.modding.events.battle.SpellStatsEvent;
 import legend.game.modding.events.characters.AdditionUnlockEvent;
+import legend.game.modding.events.characters.CloneCharacterEvent;
 import legend.game.modding.events.characters.PostCharacterDragoonLevelUpEvent;
 import legend.game.modding.events.characters.PostCharacterLevelUpEvent;
 import legend.game.modding.events.characters.PreCharacterDragoonLevelUpEvent;
@@ -35,14 +36,19 @@ import legend.game.modding.events.submap.SubmapWarpEvent;
 import legend.game.modding.events.worldmap.WorldMapEncounterEvent;
 import legend.game.types.GameState52c;
 import legend.game.saves.*;
+import legend.game.scripting.ScriptLifecycleEvent;
+import legend.game.scripting.ScriptState;
+import legend.game.types.GameState52c;
 import lod.irongoon.config.IrongoonCampaignConfig;
 import lod.irongoon.config.IrongoonConfig;
+import lod.irongoon.config.presets.IrongoonConfigPresets;
 import lod.irongoon.config.IrongoonSnapshotConfigEntry;
 import lod.irongoon.config.SeedConfigEntry;
 import lod.irongoon.registries.IrongoonEquipment;
 import lod.irongoon.services.Additions;
 import lod.irongoon.services.DragoonSpells;
 import lod.irongoon.services.DragoonUnlocks;
+import lod.irongoon.services.PartyRecruitment;
 import org.legendofdragoon.modloader.events.EventListener;
 import org.legendofdragoon.modloader.events.Priority;
 import org.legendofdragoon.modloader.registries.Registrar;
@@ -63,6 +69,10 @@ import org.apache.logging.log4j.Logger;
 
 import static legend.game.Scus94491BpeSegment_8005.submapCut_80052c30;
 import static legend.game.Scus94491BpeSegment_8006.battleState_8006e398;
+import static legend.game.Scus94491BpeSegment_800b.gameState_800babc8;
+import static legend.game.EngineStates.currentEngineState_8004dd04;
+import static legend.lodmod.LodMod.HP_STAT;
+import static legend.lodmod.LodMod.MP_STAT;
 
 @Mod(id = Irongoon.MOD_ID, version = "^3.0.0")
 public class Irongoon {
@@ -84,6 +94,7 @@ public class Irongoon {
     private final Additions additions = Additions.getInstance();
     private final DragoonSpells dragoonSpells = DragoonSpells.getInstance();
     private final DragoonUnlocks dragoonUnlocks = DragoonUnlocks.getInstance();
+    private final PartyRecruitment recruitment = PartyRecruitment.getInstance();
     private final SeveredChainsLiveDataAdapter liveData = SeveredChainsLiveDataAdapter.getInstance();
     private final IrongoonCampaignConfig campaignConfig = IrongoonCampaignConfig.getInstance();
 
@@ -94,6 +105,11 @@ public class Irongoon {
     @EventListener
     public void gameConfig(final ConfigRegistryEvent event) {
         CONFIG_REGISTRAR.registryEvent(event);
+    }
+
+    @EventListener
+    public void configPresets(final ConfigDefaultPresetsEvent event) {
+        event.presetEntries.add(IrongoonConfigPresets.getInstance().blueprint(IRONGOON_CONFIG_SNAPSHOT.get()));
     }
 
     @EventListener(priority = Priority.LOW)
@@ -123,6 +139,12 @@ public class Irongoon {
 
     }
 
+    @EventListener(priority = Priority.LOWEST)
+    public void newGameRecruitment(final NewGameEvent event) {
+        this.recruitment.newCampaign(event.gameState, randomizer.doPartyRecruitment(event.gameState.charData_32c.size()));
+        this.applyRecruitmentChanges(event.gameState);
+    }
+
     @EventListener
     public void gameLoaded(final GameLoadedEvent game) {
         final IrongoonCampaignConfig.SelectionResult selection = this.campaignConfig.applyLoadedCampaign(
@@ -146,6 +168,7 @@ public class Irongoon {
         refreshState();
         randomizer.reapplyAllCharacterStats(game.gameState);
         this.initializeDragoonSpells(game.gameState);
+        this.recruitment.gameLoaded(game.gameState);
     }
 
     private void initializeDragoonSpells(final GameState52c gameState) {
@@ -154,6 +177,60 @@ public class Irongoon {
             randomizer.doDragoonSpellUnlocks(character, this.dragoonSpells::isProfiled, this.dragoonSpells::isUsableAsFirstSpell);
         }
         this.dragoonSpells.initialize(gameState);
+    }
+
+    @EventListener
+    public void readRecruitmentSave(final ReadSaveDataEvent event) {
+        final var tag = event.get(id("party_recruitment"));
+        this.recruitment.readSave(tag == null ? null : tag.asMap());
+    }
+
+    @EventListener
+    public void writeRecruitmentSave(final WriteSaveDataEvent event) {
+        final var tag = this.recruitment.writeSave();
+        if(tag != null) event.add(id("party_recruitment"), tag);
+    }
+
+    @EventListener(priority = Priority.LOWEST)
+    public void cloneRecruitmentCharacter(final CloneCharacterEvent event) {
+        if(!event.isCanceled()) this.recruitment.clonedCharacter(event.sourceCharacter, event.destinationCharacter);
+    }
+
+    @EventListener(priority = Priority.LOWEST)
+    public void recruitmentBeforeScript(final ScriptLifecycleEvent event) {
+        if(event.getLifecycle() != ScriptLifecycleEvent.Lifecycle.PRE_SCRIPT_VM_TICK) return;
+        if(!(currentEngineState_8004dd04 instanceof legend.game.submap.SMap)
+            && !(currentEngineState_8004dd04 instanceof legend.game.wmap.WMap)) return;
+        final ScriptState<?> state = GameEngine.SCRIPTS.getState(event.scriptIndex);
+        if(state == null || state.isPaused() || state.hasAnyFlag(ScriptState.FLAG_FILE_NOT_SET | ScriptState.FLAG_CHILD_SCRIPT)) return;
+        this.recruitment.beginScript(gameState_800babc8, event.scriptIndex);
+    }
+
+    @EventListener(priority = Priority.HIGHEST)
+    public void recruitmentAfterScript(final ScriptLifecycleEvent event) {
+        if(event.getLifecycle() == ScriptLifecycleEvent.Lifecycle.POST_SCRIPT_VM_TICK
+            && event.scriptIndex == this.recruitment.projectedScriptIndex()) this.finishRecruitmentScript();
+    }
+
+    private void finishRecruitmentScript() {
+        this.recruitment.endScript();
+        this.applyRecruitmentChanges(this.recruitment.gameState());
+    }
+
+    private void applyRecruitmentChanges(final GameState52c game) {
+        for(final var change : this.recruitment.takeChangedCharacters().entrySet()) {
+            final CharacterData2c character = game.charData_32c.get(change.getKey());
+            randomizer.applyCharacterStats(character, change.getKey());
+            randomizer.applyDragoonStats(character, change.getKey());
+            character.template.checkUnlocks(character, null);
+            if(change.getValue()) {
+                this.additions.resetLevelOneAdditions(character);
+                character.stats.getStat(HP_STAT.get()).restore();
+                character.stats.getStat(MP_STAT.get()).restore();
+            } else {
+                this.additions.unlockEligibleAdditions(character);
+            }
+        }
     }
 
     @EventListener
@@ -178,17 +255,19 @@ public class Irongoon {
 
     @EventListener
     public void submapWarp(final SubmapWarpEvent game) {
-        randomizer.enableAllCharacters(game);
+        if(!this.recruitment.configured()) randomizer.enableAllCharacters(game);
     }
 
     @EventListener
     public void partyFlagsChange(final PartyFlagsChangeEvent event) {
+        if(this.recruitment.isProjecting()) return;
         final int currentPartyFlags = event.gameState.charData_32c.get(event.characterIndex).partyFlags_04;
         event.partyFlags = randomizer.doPartyFlags(currentPartyFlags, event.partyFlags);
     }
 
     @EventListener
     public void primaryPartyChange(final PrimaryPartyChangeEvent event) {
+        if(this.recruitment.isProjecting()) return;
         event.characterIndex = randomizer.doPrimaryPartyChange(
                 event.gameState.charData_32c,
                 event.activePartySlot,
@@ -315,6 +394,16 @@ public class Irongoon {
     }
 
     private void processEncounter(final EncounterEvent event, final int mapIdentifierId) {
+        final int scriptIndex = this.recruitment.projectedScriptIndex();
+        this.finishRecruitmentScript();
+        try {
+            this.processGameplayEncounter(event, mapIdentifierId);
+        } finally {
+            if(scriptIndex != -1) this.recruitment.beginScript(event.getGameState(), scriptIndex);
+        }
+    }
+
+    private void processGameplayEncounter(final EncounterEvent event, final int mapIdentifierId) {
         var encounterEntryId = event.encounter.getRegistryId().entryId().toString();
 
         if(encounterEntryId.equals("zackwell_lavitzs_spirit")) return;
