@@ -221,9 +221,9 @@ public class Randomizer {
     public int doBattleStage(final int battleStageId, final int encounterId, final int submapId) {
         return switch (config.battleStage) {
             case STOCK -> battleStageRandomizer.maintainStock(battleStageId);
-            case RANDOM -> battleStageRandomizer.randomRandom();
-            case RANDOM_FIXED_ENCOUNTER -> battleStageRandomizer.randomFixed(encounterId + 646);
-            case RANDOM_FIXED_SUBMAP -> battleStageRandomizer.randomFixed(submapId + 293);
+            case RANDOM -> battleStageRandomizer.randomRandom(battleStageId);
+            case RANDOM_FIXED_ENCOUNTER -> battleStageRandomizer.randomFixed(battleStageId, encounterId + 646);
+            case RANDOM_FIXED_SUBMAP -> battleStageRandomizer.randomFixed(battleStageId, submapId + 293);
         };
     }
 
