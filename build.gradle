@@ -29,6 +29,8 @@ java {
 }
 
 compileJava.options.encoding = 'UTF-8'
+def scEngineJar = file(providers.gradleProperty('scEngineJar').getOrElse('lod-game-snapshot-2.jar'))
+def scRuntimeLibs = new File(scEngineJar.parentFile, 'libs')
 
 repositories {
   mavenCentral()
@@ -46,14 +48,24 @@ configurations {
 
 dependencies {
     // SC supplies the engine and these libraries when it loads the mod.
-    compileOnly files("$projectDir/lod-game-snapshot-2.jar")
-    compileOnly 'org.legendofdragoon:mod-loader:4.3.3'
+    compileOnly files(scEngineJar)
+    compileOnly 'org.legendofdragoon:mod-loader:4.3.5'
     compileOnly 'org.apache.logging.log4j:log4j-api:2.26.1'
     compileOnly 'com.opencsv:opencsv:5.9'
     compileOnly 'com.github.slugify:slugify:3.0.7'
     compileOnly 'it.unimi.dsi:fastutil:8.5.15'
 
     irongoonShadow 'org.yaml:snakeyaml:2.2'
+
+    if (scRuntimeLibs.isDirectory()) {
+        testRuntimeOnly fileTree(scRuntimeLibs) { include '*.jar' }
+    } else {
+        testRuntimeOnly 'org.legendofdragoon:script-recompiler:0.7.11'
+        testRuntimeOnly 'org.joml:joml:1.10.8'
+        testRuntimeOnly 'org.lwjgl:lwjgl:3.4.3'
+        testRuntimeOnly 'com.github.JnCrMx:discord-game-sdk4j:v1.0.0'
+        testRuntimeOnly 'org.json:json:20250107'
+    }
 
   testImplementation(platform("org.junit:junit-bom:6.0.0"))
   testImplementation("org.junit.jupiter:junit-jupiter")

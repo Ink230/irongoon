@@ -53,7 +53,7 @@ For repeatable, headless checks against a matching SC distribution, build `assem
 ### [Stable Releases](https://github.com/Ink230/irongoon/releases/latest)
 
 - Use a stable release with the SC version specified in its release notes; the rolling Latest and Future builds are prereleases
-- SC RB3 compatibility: the pinned Irongoon version is still TBD
+- For local compatibility checks, build the target SC checkout first, then run `gradlew.bat compileJava assemble shadowJar test "-PscEngineJar=<SC checkout>/build/libs/lod-game-snapshot.jar"` from Irongoon. Tests use the matching SC libraries alongside that JAR
 
 # Visuals
 
