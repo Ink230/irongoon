@@ -269,14 +269,14 @@ public class Randomizer {
         final var preparedContents = shopContentsRandomizer.prepareContents(shop, contents, shopQuantity);
 
         final var randomizedContents = switch (config.shopContents) {
-            case STOCK -> shopContentsRandomizer.maintainStock(shop, preparedContents);
+            case STOCK -> shopContentsRandomizer.maintainStock(preparedContents);
             case RANDOMIZE_ITEMS -> shopContentsRandomizer.randomizeItems(shop, preparedContents);
             case RANDOMIZE_EQUIPMENT -> shopContentsRandomizer.randomizeEquipment(shop, preparedContents);
             case RANDOMIZE_ALL -> shopContentsRandomizer.randomizeAll(shop, preparedContents);
             case RANDOMIZE_ALL_MIXED -> shopContentsRandomizer.randomizeAllMixed(shop, preparedContents);
         };
 
-        return shopContentsRandomizer.processContents(shop, randomizedContents);
+        return shopContentsRandomizer.processContents(shop, contents, randomizedContents);
     }
 
     public List<ItemStack> doItemCarryingLimit(List<ItemStack> inventory, List<ItemStack> givenItems) {
