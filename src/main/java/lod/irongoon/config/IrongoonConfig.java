@@ -141,6 +141,9 @@ public class IrongoonConfig {
     public boolean dragoonSpellAllowRegenMp;
     public boolean dragoonSpellAllowRegenSp;
     public EnableAllCharacters enableAllCharacters;
+    public PartyRecruitment partyRecruitment;
+    public PartyRecruitmentReplacements partyRecruitmentReplacements;
+    public PartyRecruitmentTemporaryRemovals partyRecruitmentTemporaryRemovals;
     public BattleParty battleParty;
     public List<Integer> battlePartyOverride;
     public int battlePartySize;
