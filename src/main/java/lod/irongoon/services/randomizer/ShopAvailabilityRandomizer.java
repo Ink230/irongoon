@@ -3,6 +3,7 @@ package lod.irongoon.services.randomizer;
 import legend.game.inventory.Equipment;
 import legend.game.inventory.InventoryEntry;
 import legend.game.inventory.Item;
+import legend.game.inventory.ItemStack;
 import legend.game.inventory.screens.ShopScreen;
 import legend.game.types.Shop;
 
@@ -36,7 +37,7 @@ public class ShopAvailabilityRandomizer {
 
     public List<ShopScreen.ShopEntry<InventoryEntry<?>>> noItemsInShops(final List<ShopScreen.ShopEntry<InventoryEntry<?>>> contents) {
         return contents.stream()
-                .filter(entry -> !(entry.item instanceof Item))
+                .filter(entry -> !(entry.item instanceof ItemStack || entry.item instanceof Item))
                 .collect(Collectors.toList());
     }
 

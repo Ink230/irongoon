@@ -45,6 +45,7 @@ public class Randomizer {
     private static final IrongoonConfig config = IrongoonConfig.getInstance();
     private static final SeedRandomizer seedRandomizer = SeedRandomizer.getInstance();
     private final CharacterStatsRandomizer characterStatsRandomizer = CharacterStatsRandomizer.getInstance();
+    private final PartyRecruitmentRandomizer partyRecruitmentRandomizer = PartyRecruitmentRandomizer.getInstance();
     private final CharacterHPRandomizer characterHPRandomizer = CharacterHPRandomizer.getInstance();
   private final CharacterSpeedRandomizer characterSpeedRandomizer = CharacterSpeedRandomizer.getInstance();
   private final DragoonStatsRandomizer dragoonStatsRandomizer = DragoonStatsRandomizer.getInstance();
@@ -220,9 +221,9 @@ public class Randomizer {
     public int doBattleStage(final int battleStageId, final int encounterId, final int submapId) {
         return switch (config.battleStage) {
             case STOCK -> battleStageRandomizer.maintainStock(battleStageId);
-            case RANDOM -> battleStageRandomizer.randomRandom();
-            case RANDOM_FIXED_ENCOUNTER -> battleStageRandomizer.randomFixed(encounterId + 646);
-            case RANDOM_FIXED_SUBMAP -> battleStageRandomizer.randomFixed(submapId + 293);
+            case RANDOM -> battleStageRandomizer.randomRandom(battleStageId);
+            case RANDOM_FIXED_ENCOUNTER -> battleStageRandomizer.randomFixed(battleStageId, encounterId + 646);
+            case RANDOM_FIXED_SUBMAP -> battleStageRandomizer.randomFixed(battleStageId, submapId + 293);
         };
     }
 
@@ -268,14 +269,14 @@ public class Randomizer {
         final var preparedContents = shopContentsRandomizer.prepareContents(shop, contents, shopQuantity);
 
         final var randomizedContents = switch (config.shopContents) {
-            case STOCK -> shopContentsRandomizer.maintainStock(shop, preparedContents);
+            case STOCK -> shopContentsRandomizer.maintainStock(preparedContents);
             case RANDOMIZE_ITEMS -> shopContentsRandomizer.randomizeItems(shop, preparedContents);
             case RANDOMIZE_EQUIPMENT -> shopContentsRandomizer.randomizeEquipment(shop, preparedContents);
             case RANDOMIZE_ALL -> shopContentsRandomizer.randomizeAll(shop, preparedContents);
             case RANDOMIZE_ALL_MIXED -> shopContentsRandomizer.randomizeAllMixed(shop, preparedContents);
         };
 
-        return shopContentsRandomizer.processContents(shop, randomizedContents);
+        return shopContentsRandomizer.processContents(shop, contents, randomizedContents);
     }
 
     public List<ItemStack> doItemCarryingLimit(List<ItemStack> inventory, List<ItemStack> givenItems) {
@@ -384,6 +385,13 @@ public class Randomizer {
         if(config.enableAllCharacters == EnableAllCharacters.STORY_CONTROLLED && (currentPartyFlags & 0x3) == 0x3) return partyFlags | 0x3;
 
         return partyFlags;
+    }
+
+    public int[] doPartyRecruitment(final int characterCount) {
+        return switch(config.partyRecruitment) {
+            case STOCK -> this.partyRecruitmentRandomizer.maintainStock(characterCount);
+            case RANDOM_CAMPAIGN -> this.partyRecruitmentRandomizer.randomizeCampaign(characterCount);
+        };
     }
 
     public int doPrimaryPartyChange(

@@ -220,6 +220,41 @@ public final class Additions {
         character.selectedAddition_19 = sequence.starterAdditionId();
     }
 
+    public void resetLevelOneAdditions(final CharacterData2c character) {
+        if (character.getAllAdditions().isEmpty()) return;
+
+        final var sequence = this.unlockSequences.get(character.template.getRegistryId());
+        int unlockTimestamp = character.gameState.timestamp_a0;
+        for (final RegistryId additionId : character.getAllAdditions()) {
+            final CharacterAdditionInfo info = character.getAdditionInfo(additionId);
+            info.level = 1;
+            info.xp = 0;
+
+            if (sequence != null && sequence.criteria().containsKey(additionId)) continue;
+
+            final var stockUnlock = this.getAdditionByName(additionId.entryId().toString());
+            if (stockUnlock != null && stockUnlock.unlockLevel == MASTERY_UNLOCK_LEVEL) {
+                info.setUnlockState(UnlockState.UNLOCKABLE, -1);
+            } else if (stockUnlock != null ? stockUnlock.unlockLevel <= character.level_12 : info.checkUnlockCriteria(character)) {
+                info.setUnlockState(UnlockState.UNLOCKED, unlockTimestamp++);
+            } else {
+                info.setUnlockState(UnlockState.LOCKED, -1);
+            }
+        }
+
+        if (sequence != null) {
+            this.applyRuntimeUnlockProjection(character);
+            return;
+        }
+
+        final var unlocked = character.getUnlockedAdditions();
+        if (unlocked.isEmpty()) {
+            throw new IllegalStateException("Character " + character.template.getRegistryId()
+                    + " has no additions available at level " + character.level_12);
+        }
+        character.selectedAddition_19 = unlocked.getFirst();
+    }
+
     public void unlockEligibleAdditions(final CharacterData2c character) {
         if(this.unlocks.isEmpty()) return;
 

@@ -1,5 +1,6 @@
 package lod.irongoon.config;
 
+import lod.irongoon.config.presets.IrongoonBlueprint;
 import lod.irongoon.data.*;
 import java.lang.reflect.Field;
 import java.util.Arrays;
@@ -15,124 +16,6 @@ import org.yaml.snakeyaml.Yaml;
  * therefore deliberately follows the shipped blueprint rather than Java field order.
  */
 public final class IrongoonConfigSchema {
-    private static final String BLUEPRINT_YAML = """
-# Seed
-publicSeed: 2F055604
-
-# Additions
-additionUnlocks: RANDOMIZE_SEQUENCE
-additionUnlockLevelLowerBound: 2
-additionUnlockLevelUpperBound: 30
-additionBaseStats: RANDOMIZE_BOUNDS
-additionRandomizeDamage: TRUE
-additionDamageLowerPercentBound: 50
-additionDamageUpperPercentBound: 150
-additionRandomizeSp: TRUE
-additionSpLowerPercentBound: 50
-additionSpUpperPercentBound: 250
-additionLevelScaling: RANDOMIZE_BOUNDS
-additionRandomizeDamageScaling: TRUE
-additionDamageScalingLowerPercentBound: 50
-additionDamageScalingUpperPercentBound: 150
-additionRandomizeSpScaling: TRUE
-additionSpScalingLowerPercentBound: 50
-additionSpScalingUpperPercentBound: 250
-additionHitTiming: STOCK
-additionHitTimingLowerPercentBound: 50
-additionHitTimingUpperPercentBound: 150
-additionElements: RANDOMIZE
-additionNoElement: FALSE
-additionStatuses: RANDOMIZE
-additionStatusChanceLowerBound: 35
-additionStatusChanceUpperBound: 100
-additionStatusAllowPetrify: TRUE
-additionStatusAllowBewitch: TRUE
-additionStatusAllowConfuse: TRUE
-additionStatusAllowFear: TRUE
-additionStatusAllowStun: TRUE
-additionStatusAllowWeaponBlock: TRUE
-additionStatusAllowDispirit: TRUE
-additionStatusAllowPoison: TRUE
-# Characters
-bodyTotalStatsPerLevel: RANDOMIZE_BOUNDS_PER_LEVEL
-bodyTotalStatsBounds: STOCK
-bodyTotalStatsDistributionPerLevel: RANDOM
-hpStatPerLevel: RANDOMIZE_BOUNDS_PER_LEVEL
-hpStatUpperPercentBound: 150
-hpStatLowerPercentBound: 75
-speedStatPerLevel: RANDOMIZE_BOUNDS
-speedStatUpperPercentBound: 150
-speedStatLowerPercentBound: 30
-characterElements: RANDOM_CAMPAIGN
-characterNoElement: FALSE
-characterElementOverride: [] # positional (ex dart first): ["skip", "fire", "water", "wind", "earth", "dark", "light", "thunder", "noelement", "divine"]
-# Party
-enableAllCharacters: PERMANENTLY # only works on new campaign start
-battleParty: RANDOM_BATTLE
-battlePartyOverride: [] # slot0: rose, slot1: meru, slot2: randomized would be ex: [3, 6]
-battlePartySize: 3
-battlePartyPool: [] # list of char ids to randomize from ex: [4,0,2,5], empty is all available
-battlePartyDuplicates: TRUE
-# Dragoons
-enableAllDragoons: PERMANENTLY # only works on new campaign start
-dragoonTotalStatsPerLevel: RANDOMIZE_BOUNDS_PER_LEVEL
-dragoonStatsBounds: STOCK
-dragoonTotalStatsDistributionPerLevel: RANDOM
-dragoonElements: RANDOM_CAMPAIGN
-dragoonNoElement: FALSE
-dragoonElementOverride: [] # positional by character id; built-in aliases or full registry ids such as mod_id:element_id
-# Monsters
-monsterTotalStatsPerLevel: RANDOMIZE_BOUNDS
-totalStatsMonstersUpperPercentBound: 150
-totalStatsMonstersLowerPercentBound: 50
-monsterDefenseFloor: 50
-monsterMagicDefenseFloor: 50
-hpStatMonsters: RANDOMIZE_BOUNDS
-hpStatMonstersUpperPercentBound: 150
-hpStatMonstersLowerPercentBound: 50
-speedStatMonsters: RANDOMIZE_BOUNDS
-speedStatMonstersUpperBound: 70
-speedStatMonstersLowerBound: 30
-statsVarianceMonsters: RANDOM_PERCENT_BOUNDS
-monsterElements: RANDOMIZE
-noElementMonsters: EXCLUDE
-# Shops
-shopAvailability: STOCK
-shopQuantity: RANDOMIZE_BOUNDS
-shopQuantityUpperBound: 8
-shopQuantityLowerBound: 1
-shopQuantityLogic: RESPECT_SHOP_CONTENTS
-shopContents: RANDOMIZE_ALL
-shopContentsItemPool: []
-shopContentsEquipmentPool: []
-shopContentsRecalled: [
-  "lod:sachet", "lod:enemy_healing_potion", "lod:psyche_bomb",
-  "lod:psyche_bomb_x", "lod:soul_eater", "lod:ultimate_wargod",
-  "lod:legend_casque", "lod:armor_of_legend", "lod:phantom_shield"
-]
-shopDuplicates: NONE
-# Chests
-# Drops
-# Items
-itemCarryLimit: 2
-# Enemies
-# Sound
-# Data sources
-csvDataOverrides: FALSE
-# Options
-# Custom
-# Scaling
-# Additions
-# Randomizer
-useRandomSeedOnNewCampaign: TRUE
-# Encounters
-battleStage: RANDOM
-battleStageList: []
-battleMusic: RANDOM
-escapeChance: RANDOMIZE_BOUNDS
-escapeChanceUpperBound: 99
-escapeChanceLowerBound: 1
-        """;
     public enum Section {
         GENERAL, ADDITIONS, CHARACTER_STATS, CHARACTER_ELEMENTS, PARTY, DRAGOON_STATS, DRAGOON_ACCESS_AND_ELEMENTS, MONSTER_STATS_AND_ELEMENTS, SHOPS, ITEMS, ENCOUNTERS
     }
@@ -184,7 +67,7 @@ escapeChanceLowerBound: 1
     public static final List<String> KEYS = List.of(("""
         publicSeed,useRandomSeedOnNewCampaign,csvDataOverrides,
         additionUnlocks,additionUnlockLevelLowerBound,additionUnlockLevelUpperBound,additionBaseStats,additionRandomizeDamage,additionDamageLowerPercentBound,additionDamageUpperPercentBound,additionRandomizeSp,additionSpLowerPercentBound,additionSpUpperPercentBound,additionLevelScaling,additionRandomizeDamageScaling,additionDamageScalingLowerPercentBound,additionDamageScalingUpperPercentBound,additionRandomizeSpScaling,additionSpScalingLowerPercentBound,additionSpScalingUpperPercentBound,additionHitTiming,additionHitTimingLowerPercentBound,additionHitTimingUpperPercentBound,additionElements,additionNoElement,additionStatuses,additionStatusChanceLowerBound,additionStatusChanceUpperBound,additionStatusAllowPetrify,additionStatusAllowBewitch,additionStatusAllowConfuse,additionStatusAllowFear,additionStatusAllowStun,additionStatusAllowWeaponBlock,additionStatusAllowDispirit,additionStatusAllowPoison,
-        bodyTotalStatsPerLevel,bodyTotalStatsBounds,bodyTotalStatsDistributionPerLevel,hpStatPerLevel,hpStatUpperPercentBound,hpStatLowerPercentBound,speedStatPerLevel,speedStatUpperPercentBound,speedStatLowerPercentBound,characterElements,characterNoElement,characterElementOverride,enableAllCharacters,battleParty,battlePartyOverride,battlePartySize,battlePartyPool,battlePartyDuplicates,
+        bodyTotalStatsPerLevel,bodyTotalStatsBounds,bodyTotalStatsDistributionPerLevel,hpStatPerLevel,hpStatUpperPercentBound,hpStatLowerPercentBound,speedStatPerLevel,speedStatUpperPercentBound,speedStatLowerPercentBound,characterElements,characterNoElement,characterElementOverride,enableAllCharacters,partyRecruitment,partyRecruitmentReplacements,partyRecruitmentTemporaryRemovals,battleParty,battlePartyOverride,battlePartySize,battlePartyPool,battlePartyDuplicates,
         enableAllDragoons,dragoonTotalStatsPerLevel,dragoonStatsBounds,dragoonTotalStatsDistributionPerLevel,dragoonElements,dragoonNoElement,dragoonElementOverride,
         monsterTotalStatsPerLevel,totalStatsMonstersUpperPercentBound,totalStatsMonstersLowerPercentBound,monsterDefenseFloor,monsterMagicDefenseFloor,hpStatMonsters,hpStatMonstersUpperPercentBound,hpStatMonstersLowerPercentBound,speedStatMonsters,speedStatMonstersUpperBound,speedStatMonstersLowerBound,statsVarianceMonsters,monsterElements,noElementMonsters,
         shopAvailability,shopQuantity,shopQuantityUpperBound,shopQuantityLowerBound,shopQuantityLogic,shopContents,shopContentsItemPool,shopContentsEquipmentPool,shopContentsRecalled,shopDuplicates,itemCarryLimit,battleStage,battleStageList,battleMusic,escapeChance,escapeChanceUpperBound,escapeChanceLowerBound
@@ -203,9 +86,9 @@ escapeChanceLowerBound: 1
     private static final Map<String, Setting> SETTINGS = buildSettings();
 
     static {
-        if(KEYS.size() != 92 || KEY_SET.size() != 92) throw new IllegalStateException("Irongoon config schema must contain exactly 92 unique keys");
-        if(BLUEPRINT_VALUES.size() != 92 || !BLUEPRINT_VALUES.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config blueprint must contain every canonical setting exactly once");
-        if(SETTINGS.size() != 92 || !SETTINGS.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config metadata must contain every canonical setting exactly once");
+        if(KEYS.size() != 95 || KEY_SET.size() != 95) throw new IllegalStateException("Irongoon config schema must contain exactly 95 unique keys");
+        if(BLUEPRINT_VALUES.size() != 95 || !BLUEPRINT_VALUES.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config blueprint must contain every canonical setting exactly once");
+        if(SETTINGS.size() != 95 || !SETTINGS.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config metadata must contain every canonical setting exactly once");
     }
 
     private IrongoonConfigSchema() {}
@@ -245,7 +128,7 @@ escapeChanceLowerBound: 1
         if(key.equals("itemCarryLimit")) return Section.ITEMS;
         if(key.startsWith("battleStage") || key.startsWith("battleMusic") || key.startsWith("escapeChance")) return Section.ENCOUNTERS;
         if(key.startsWith("character")) return Section.CHARACTER_ELEMENTS;
-        if(key.startsWith("battleParty") || key.equals("enableAllCharacters")) return Section.PARTY;
+        if(key.startsWith("battleParty") || key.startsWith("partyRecruitment") || key.equals("enableAllCharacters")) return Section.PARTY;
         if(key.contains("Stat") || key.startsWith("bodyTotal") || key.startsWith("speed")) return Section.CHARACTER_STATS;
         return Section.GENERAL;
     }
@@ -260,7 +143,7 @@ escapeChanceLowerBound: 1
     }
 
     private static Lifecycle lifecycle(final String key) {
-        if(key.equals("enableAllCharacters") || key.equals("enableAllDragoons")) return Lifecycle.NEW_CAMPAIGN_ONLY;
+        if(key.equals("enableAllCharacters") || key.equals("enableAllDragoons") || key.startsWith("partyRecruitment")) return Lifecycle.NEW_CAMPAIGN_ONLY;
         if(key.startsWith("escapeChance")) return Lifecycle.INACTIVE;
         if(section(key) == Section.MONSTER_STATS_AND_ELEMENTS || key.startsWith("shop") || key.startsWith("item") || key.startsWith("battle")) return Lifecycle.NEXT_OWNING_EVENT;
         return Lifecycle.REBUILT_ON_LOAD;
@@ -378,6 +261,9 @@ escapeChanceLowerBound: 1
             case "speedStatPerLevel" -> SpeedStatPerLevel.class;
             case "characterElements" -> CharacterElements.class;
             case "enableAllCharacters" -> EnableAllCharacters.class;
+            case "partyRecruitment" -> PartyRecruitment.class;
+            case "partyRecruitmentReplacements" -> PartyRecruitmentReplacements.class;
+            case "partyRecruitmentTemporaryRemovals" -> PartyRecruitmentTemporaryRemovals.class;
             case "battleParty" -> BattleParty.class;
             case "enableAllDragoons" -> EnableAllDragoons.class;
             case "dragoonElements" -> DragoonElements.class;
@@ -442,13 +328,16 @@ escapeChanceLowerBound: 1
     }
 
     private static String help(final String key) {
+        if(key.equals("partyRecruitment")) return "Shuffle all nine story recruitment positions, including the starting character, once per campaign. Unlock All Characters takes precedence. New campaign only.";
+        if(key.equals("partyRecruitmentReplacements")) return "Replace the outgoing recruit or retain them and add the successor. Unlock All Characters prevents removals. New campaign only.";
+        if(key.equals("partyRecruitmentTemporaryRemovals")) return "Follow temporary story absences for the assigned character, or ignore them. Unlock All Characters prevents removals. New campaign only.";
         final String label = key.replaceAll("([a-z])([A-Z])", "$1 $2");
         return Character.toUpperCase(label.charAt(0)) + label.substring(1) + ". " + lifecycle(key).name().replace('_', ' ').toLowerCase(java.util.Locale.ROOT) + ".";
     }
 
     @SuppressWarnings("unchecked")
     private static Map<String, Object> loadBlueprint() {
-        final Object document = new Yaml().load(BLUEPRINT_YAML);
+        final Object document = new Yaml().load(IrongoonBlueprint.YAML);
         if(!(document instanceof Map<?, ?> raw)) throw new IllegalStateException("Irongoon config blueprint is not a YAML mapping");
         final Map<String, Object> values = new LinkedHashMap<>();
         for(final var entry : raw.entrySet()) values.put((String) entry.getKey(), entry.getValue());
