@@ -52,7 +52,7 @@ public final class PartyRecruitmentSmoke {
         registryAccess.setAccessible(true);
         ((Registries.Access)registryAccess.get(null)).initializeRemaining();
         check(GameEngine.MODS.getFailedToLoad().isEmpty(), "event handlers loaded");
-        check(IrongoonConfigSchema.KEYS.size() == 128, "configuration schema has 128 settings");
+        check(IrongoonConfigSchema.KEYS.size() == 140, "configuration schema has 140 settings");
 
         seededMapping();
         start("STOCK", "REPLACE", "STORY_CONTROLLED", true);

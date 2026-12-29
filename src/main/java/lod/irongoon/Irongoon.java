@@ -62,6 +62,9 @@ import org.legendofdragoon.modloader.Mod;
 import legend.game.modding.events.gamestate.GameLoadedEvent;
 
 import lod.irongoon.models.DivineFruit;
+import legend.game.combat.ui.GatherBattleActionsEvent;
+import lod.irongoon.services.randomizer.AdditionColourRandomizer;
+import lod.irongoon.services.randomizer.BattleCommandRandomizer;
 import lod.irongoon.services.randomizer.Randomizer;
 import lod.irongoon.services.DataTables;
 import lod.irongoon.services.data.SeveredChainsLiveDataAdapter;
@@ -94,6 +97,8 @@ public class Irongoon {
     private static final RegistryDelegate<StringConfigEntry> IRONGOON_LAST_SELECTED_PROFILE = CONFIG_REGISTRAR.register("irongoon_last_selected_profile", () -> new StringConfigEntry("", 2, ConfigStorageLocation.GLOBAL, ConfigCategory.OTHER));
     private static final RegistryDelegate<IrongoonSnapshotConfigEntry> IRONGOON_CONFIG_SNAPSHOT = CONFIG_REGISTRAR.register("irongoon_config_snapshot", () -> new IrongoonSnapshotConfigEntry(IRONGOON_CAMPAIGN_SEED.get(), IRONGOON_LAST_SELECTED_PROFILE.get()));
 
+    private final AdditionColourRandomizer additionColours = AdditionColourRandomizer.getInstance();
+    private final BattleCommandRandomizer battleCommands = BattleCommandRandomizer.getInstance();
     private final DataTables dataTables = DataTables.getInstance();
     private final Additions additions = Additions.getInstance();
     private final DragoonSpells dragoonSpells = DragoonSpells.getInstance();
@@ -251,6 +256,8 @@ public class Irongoon {
     }
 
     private void refreshState() {
+        this.additionColours.restore();
+        this.battleCommands.end();
         dataTables.initialize();
         additions.initialize();
     }
@@ -367,12 +374,15 @@ public class Irongoon {
 
     @EventListener
   public void battleStarted(final BattleStartedEvent event) {
+    this.battleCommands.begin(event.encounter);
     randomizer.beginDragoonElementBattle();
     this.dragoonSpells.beginBattle();
   }
 
   @EventListener
   public void battleEnded(final BattleEndedEvent event) {
+    this.additionColours.restore();
+    this.battleCommands.end();
     randomizer.endDragoonElementBattle();
     this.dragoonSpells.endBattle();
   }
@@ -382,8 +392,14 @@ public class Irongoon {
     if(event.bent instanceof final PlayerBattleEntity player) {
       randomizer.synchronizeDragoonElementState(player);
       this.dragoonSpells.synchronize(player);
+      this.additionColours.apply(player);
     }
   }
+
+    @EventListener(priority = Priority.LOWEST)
+    public void gatherBattleActions(final GatherBattleActionsEvent event) {
+        this.battleCommands.gather(event);
+    }
 
     @EventListener
     public void submapEncounterData(final SubmapEncounterEvent event) {

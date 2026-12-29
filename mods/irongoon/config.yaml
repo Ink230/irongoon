@@ -58,6 +58,19 @@ battlePartyOverride: [] # slot0: rose, slot1: meru, slot2: randomized would be e
 battlePartySize: 3
 battlePartyPool: [] # list of char ids to randomize from ex: [4,0,2,5], empty is all available
 battlePartyDuplicates: TRUE
+# Battle options
+additionGuideColour: STOCK
+additionCounterColour: STOCK
+battleCommands: STOCK
+battleCommandAttack: 0
+battleCommandGuard: 20
+battleCommandItems: 25
+battleCommandAdditions: 15
+battleCommandTransform: 10
+battleCommandSpecial: 20
+battleCommandDragoonAttack: 0
+battleCommandSpells: 15
+battleCommandEscape: 30
 # Dragoons
 enableAllDragoons: PERMANENTLY # only works on new campaign start
 dragoonTotalStatsPerLevel: RANDOMIZE_BOUNDS_PER_LEVEL

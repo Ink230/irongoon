@@ -40,7 +40,11 @@ public final class IrongoonConfigSectionScreen extends VerticalLayoutScreen {
         for(final Setting setting : IrongoonConfigSchema.settings()) {
             if(setting.section() != section) continue;
 
-            final Label row = this.addRow(this.label(setting), this.control(setting));
+            final Control control = this.control(setting);
+            if(setting.key().startsWith("battleCommand") && setting.control() == IrongoonConfigSchema.ControlKind.NUMBER_SPINNER) {
+                this.addCommandToggle(setting);
+            }
+            final Label row = this.addRow(this.label(setting), control);
             this.helpEntries.put(row, setting);
         }
 
@@ -67,6 +71,31 @@ public final class IrongoonConfigSectionScreen extends VerticalLayoutScreen {
             case NUMBER_SPINNER -> this.spinner(setting, (Integer)value);
             case INTEGER_LIST, STRING_LIST -> this.listHook(setting);
         };
+    }
+
+    // Zero is the serialized opt-out. Keep the last nonzero chance while editing.
+    private void addCommandToggle(final Setting setting) {
+        final String key = setting.key();
+        final NumberSpinner<Integer> spinner = this.spinners.get(key);
+        final int initial = (Integer)this.session.draft().values().get(key);
+        final int[] previous = {initial > 0 ? initial : 25};
+        final Checkbox enabled = new Checkbox();
+        enabled.setChecked(initial > 0);
+        enabled.onToggled(checked -> {
+            final int current = (Integer)this.session.draft().values().get(key);
+            if(checked == (current > 0)) return;
+            if(current > 0) previous[0] = current;
+            final int chance = checked ? previous[0] : 0;
+            if(this.session.update(key, chance)) this.synchronizeSpinner(spinner, chance);
+            else enabled.setChecked(current > 0);
+        });
+        spinner.onChange(number -> {
+            this.updateSpinner(setting, spinner, number);
+            final int current = (Integer)this.session.draft().values().get(key);
+            if(current > 0) previous[0] = current;
+            if(enabled.isChecked() != (current > 0)) enabled.setChecked(current > 0);
+        });
+        this.helpEntries.put(this.addRow(new I18nText("irongoon.config." + key + ".include"), enabled), setting);
     }
 
     private Checkbox checkbox(final Setting setting, final boolean value) {
