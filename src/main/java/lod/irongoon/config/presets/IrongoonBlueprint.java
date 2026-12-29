@@ -32,6 +32,7 @@ battlePartyDuplicates: TRUE
 # Battle options
 additionGuideColour: STOCK
 additionCounterColour: STOCK
+additionCounterShieldColour: STOCK
 battleCommands: STOCK
 battleCommandAttack: 0
 battleCommandGuard: 20
@@ -42,6 +43,7 @@ battleCommandSpecial: 20
 battleCommandDragoonAttack: 0
 battleCommandSpells: 15
 battleCommandEscape: 30
+battleCommandChangeCharacter: 10
 # Dragoons
 enableAllDragoons: PERMANENTLY # only works on new campaign start
 dragoonTotalStatsPerLevel: RANDOMIZE_BOUNDS_PER_LEVEL
@@ -64,6 +66,7 @@ speedStatMonstersUpperBound: 70
 speedStatMonstersLowerBound: 30
 statsVarianceMonsters: RANDOM_PERCENT_BOUNDS
 monsterElements: RANDOMIZE
+monsterBehaviour: MAINTAIN_STOCK
 noElementMonsters: EXCLUDE
 # Shops
 shopAvailability: STOCK
@@ -94,9 +97,14 @@ csvDataOverrides: FALSE
 # Randomizer
 useRandomSeedOnNewCampaign: TRUE
 # Encounters
+enemyFormation: STOCK
+enemyFormationPool: SAME_AREA
 battleStage: RANDOM
 battleStageList: []
 battleMusic: RANDOM
+battleDisableTurnRegen: FALSE
+battleDisableHitRegen: FALSE
+battleDisableGuardHealing: FALSE
 escapeChance: RANDOMIZE_BOUNDS
 escapeChanceUpperBound: 99
 escapeChanceLowerBound: 1

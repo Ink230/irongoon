@@ -37,9 +37,20 @@ For repeatable, headless checks against a matching SC distribution, build `assem
 
 ## Addition colours and battle commands
 
-In Character Elements, set `additionGuideColour` to `CHARACTER_ELEMENT` to follow the active character’s resolved element. Use `DRAGOON_ELEMENT` for their Dragoon element. Both the guide and `additionCounterColour` support `STOCK`, `RANDOM_CAMPAIGN` and `RANDOM_CHARACTER`. Counters also support `CONTRASTING` and `OPPOSING_ELEMENT`. Stock keeps your SC colours.
+In Character Elements, set `additionGuideColour` to `CHARACTER_ELEMENT` to follow the active characterâ€™s resolved element. Use `DRAGOON_ELEMENT` for their Dragoon element. Both the guide and `additionCounterColour` support `STOCK`, `RANDOM_CAMPAIGN` and `RANDOM_CHARACTER`. Counters also support `CONTRASTING` and `OPPOSING_ELEMENT`. Stock keeps your SC colours.
 
 In Encounters, choose `battleCommands: RANDOM_CAMPAIGN` to repeat a set of restrictions whenever you meet the same formation, or `RANDOM_BATTLE` for a fresh roll each fight. The default is `STOCK`. Each checked command has an independent percentage chance of being disabled. Zero excludes a command. The menu keeps the same rolls when reopened. Story and tutorial restrictions take priority, and basic attacks stay available when an offensive alternative is missing.
+
+Use `additionCounterShieldColour` for the independent shield colour and `battleCommandChangeCharacter` for the Change Character restriction. Custom swap policies require Future.
+
+## Random encounters
+
+These settings start off and apply only to verified random battles. Story fights, bosses and training keep their normal rules.
+
+- Set `enemyFormation` to `RANDOM_CAMPAIGN` for a repeatable choice per area and original formation, or `RANDOM_BATTLE` to roll each fight. The default is `STOCK`
+- `enemyFormationPool` defaults to `SAME_AREA`. Choose `GLOBAL` to include other areas. Replacements match the original music and escape chance. Rare formations are eligible, but most have no local match and stay unchanged
+- Set `monsterBehaviour` to `SEEDED_FORMATION` to change the relative frequency of existing attacks by enemy and formation. Duplicates share preferences. `PASSIVE` skips ordinary actions for supported non-rare enemies. Unrecognized or modified scripts stay unchanged. The default is `MAINTAIN_STOCK`
+- In non-rare battles, `battleDisableTurnRegen` stops positive turn recovery while preserving drains. `battleDisableHitRegen` stops MP and SP recovery from incoming hits. `battleDisableGuardHealing` removes base Guard healing while retaining damage reduction
 
 # Builds & Releases
 
