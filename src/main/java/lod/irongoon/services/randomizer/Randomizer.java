@@ -10,6 +10,7 @@ import legend.game.inventory.InventoryEntry;
 import legend.game.inventory.Item;
 import legend.game.inventory.ItemStack;
 import legend.game.inventory.screens.ShopScreen;
+import legend.game.modding.events.battle.LoadEnemyEvent;
 import legend.game.modding.events.battle.MonsterStatsEvent;
 import legend.game.modding.events.submap.SubmapWarpEvent;
 import legend.game.types.EquipmentSlot;
@@ -182,6 +183,24 @@ public class Randomizer {
   public void synchronizeDragoonElementState(final PlayerBattleEntity bent) {
     this.dragoonElementRandomizer.synchronize(bent);
   }
+
+    /** Call only after confirming the actual formation came from a random encounter. */
+    public void doMonsterBehaviour(final LoadEnemyEvent event, final boolean rare) {
+        final int enemyId = event.enemyId;
+        switch(config.monsterBehaviour) {
+            case MAINTAIN_STOCK -> {}
+            case SEEDED_FORMATION -> {
+                final long seed = config.seed ^ ((long) event.encounter.getRegistryId().toString().hashCode() << 32);
+                event.scriptFuture = event.scriptFuture.thenApply(script ->
+                    MonsterBehaviourRandomizer.getInstance().preferActions(script, enemyId, seed));
+            }
+            case PASSIVE -> {
+                if(rare) return;
+                event.scriptFuture = event.scriptFuture.thenApply(script ->
+                    MonsterBehaviourRandomizer.getInstance().passive(script, enemyId));
+            }
+        }
+    }
 
   public DivineFruit doMonsterStats(MonsterStatsEvent monster) {
         return switch (config.monsterTotalStatsPerLevel) {

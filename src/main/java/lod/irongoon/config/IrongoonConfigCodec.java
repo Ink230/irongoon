@@ -352,6 +352,7 @@ public final class IrongoonConfigCodec {
                 case "speedStatMonsters" -> SpeedStatMonsters.valueOf(value);
                 case "statsVarianceMonsters" -> StatsVarianceMonsters.valueOf(value);
                 case "monsterElements" -> ElementsMonsters.valueOf(value);
+                case "monsterBehaviour" -> MonsterBehaviour.valueOf(value);
                 case "noElementMonsters" -> NoElementMonsters.valueOf(value);
                 case "shopAvailability" -> ShopAvailability.valueOf(value);
                 case "shopQuantity" -> ShopQuantity.valueOf(value);

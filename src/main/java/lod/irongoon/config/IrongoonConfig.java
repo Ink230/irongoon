@@ -82,6 +82,7 @@ public class IrongoonConfig {
     public int speedStatMonstersLowerBound;
     public StatsVarianceMonsters statsVarianceMonsters;
     public ElementsMonsters monsterElements;
+    public MonsterBehaviour monsterBehaviour = MonsterBehaviour.MAINTAIN_STOCK;
     public NoElementMonsters noElementMonsters;
     public BattleStage battleStage;
     public List<Integer> battleStageList;

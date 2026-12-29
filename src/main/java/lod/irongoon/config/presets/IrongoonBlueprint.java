@@ -118,6 +118,7 @@ speedStatMonstersUpperBound: 70
 speedStatMonstersLowerBound: 30
 statsVarianceMonsters: RANDOM_PERCENT_BOUNDS
 monsterElements: RANDOMIZE
+monsterBehaviour: MAINTAIN_STOCK
 noElementMonsters: EXCLUDE
 # Shops
 shopAvailability: STOCK
