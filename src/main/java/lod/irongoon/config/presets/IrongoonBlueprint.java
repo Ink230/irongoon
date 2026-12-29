@@ -152,6 +152,9 @@ useRandomSeedOnNewCampaign: TRUE
 battleStage: RANDOM
 battleStageList: []
 battleMusic: RANDOM
+battleDisableTurnRegen: FALSE
+battleDisableHitRegen: FALSE
+battleDisableGuardHealing: FALSE
 escapeChance: RANDOMIZE_BOUNDS
 escapeChanceUpperBound: 99
 escapeChanceLowerBound: 1

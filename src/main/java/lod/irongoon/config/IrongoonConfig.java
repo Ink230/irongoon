@@ -99,6 +99,9 @@ public class IrongoonConfig {
     public List<String> shopContentsRecalled;
     public ShopDuplicates shopDuplicates;
     public BattleMusic battleMusic;
+    public boolean battleDisableTurnRegen;
+    public boolean battleDisableHitRegen;
+    public boolean battleDisableGuardHealing;
     public int itemCarryLimit;
     public CharacterElements characterElements;
     public boolean characterNoElement;
