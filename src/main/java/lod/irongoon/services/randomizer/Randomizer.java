@@ -5,6 +5,8 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import legend.game.characters.CharacterData2c;
 import legend.game.characters.Element;
 import legend.game.combat.bent.PlayerBattleEntity;
+import legend.game.combat.encounters.Encounter;
+import legend.game.modding.events.gamestate.EncounterEvent;
 import legend.game.inventory.Equipment;
 import legend.game.inventory.InventoryEntry;
 import legend.game.inventory.Item;
@@ -18,6 +20,9 @@ import legend.game.types.Shop;
 import legend.lodmod.LodEquipment;
 import lod.irongoon.config.IrongoonConfig;
 import lod.irongoon.data.BattleParty;
+import lod.irongoon.data.EnemyFormation;
+import lod.irongoon.data.EnemyFormationPool;
+import lod.irongoon.services.OrdinaryEncounters;
 import lod.irongoon.data.EnableAllCharacters;
 import lod.irongoon.models.DivineFruit;
 import lod.irongoon.registries.IrongoonEquipment;
@@ -56,6 +61,7 @@ public class Randomizer {
     private final MonsterHPRandomizer monsterHPRandomizer = MonsterHPRandomizer.getInstance();
     private final MonsterSpeedRandomizer monsterSpeedRandomizer = MonsterSpeedRandomizer.getInstance();
     private final MonsterElementRandomizer monsterElementRandomizer = MonsterElementRandomizer.getInstance();
+    private final EnemyFormationRandomizer enemyFormations = EnemyFormationRandomizer.getInstance();
     private final BattleStageRandomizer battleStageRandomizer = BattleStageRandomizer.getInstance();
     private final EscapeChanceRandomizer escapeChanceRandomizer = EscapeChanceRandomizer.getInstance();
     private final ShopAvailabilityRandomizer shopAvailabilityRandomizer = ShopAvailabilityRandomizer.getInstance();
@@ -224,6 +230,20 @@ public class Randomizer {
                 monsterStatsRandomizer.varianceStats(monsterStats, monsterHP, monsterSpeed);
                 break;
         }
+    }
+
+    public Encounter doEnemyFormation(final EncounterEvent<?> event) {
+        final var encounters = OrdinaryEncounters.getInstance();
+        final var context = encounters.context(event.encounter);
+        if(context == null || config.enemyFormation == EnemyFormation.STOCK) return event.encounter;
+
+        final var choices = encounters.alternatives(event, config.enemyFormationPool == EnemyFormationPool.GLOBAL);
+        if(choices.isEmpty()) return event.encounter;
+        return switch(config.enemyFormation) {
+            case STOCK -> event.encounter;
+            case RANDOM_CAMPAIGN -> this.enemyFormations.campaign(context, choices, config.seed);
+            case RANDOM_BATTLE -> this.enemyFormations.battle(choices);
+        };
     }
 
     public int doBattleStage(final int battleStageId, final int encounterId, final int submapId) {

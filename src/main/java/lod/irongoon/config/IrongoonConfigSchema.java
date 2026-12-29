@@ -70,7 +70,7 @@ public final class IrongoonConfigSchema {
         bodyTotalStatsPerLevel,bodyTotalStatsBounds,bodyTotalStatsDistributionPerLevel,hpStatPerLevel,hpStatUpperPercentBound,hpStatLowerPercentBound,speedStatPerLevel,speedStatUpperPercentBound,speedStatLowerPercentBound,characterElements,characterNoElement,characterElementOverride,enableAllCharacters,partyRecruitment,partyRecruitmentReplacements,partyRecruitmentTemporaryRemovals,battleParty,battlePartyOverride,battlePartySize,battlePartyPool,battlePartyDuplicates,
         enableAllDragoons,dragoonTotalStatsPerLevel,dragoonStatsBounds,dragoonTotalStatsDistributionPerLevel,dragoonElements,dragoonNoElement,dragoonElementOverride,dragoonSpellUnlocks,dragoonSpellRandomizationPool,dragoonSpellStats,dragoonSpellRandomizePower,dragoonSpellPowerLowerPercentBound,dragoonSpellPowerUpperPercentBound,dragoonSpellMpCosts,dragoonSpellMpCostLowerBound,dragoonSpellMpCostUpperBound,dragoonSpellRandomizeAccuracy,dragoonSpellAccuracyLowerBound,dragoonSpellAccuracyUpperBound,dragoonSpellRandomizeStatusChance,dragoonSpellStatusChanceLowerBound,dragoonSpellStatusChanceUpperBound,dragoonSpellElements,dragoonSpellNoElement,dragoonSpellEffects,dragoonSpellAllowDamage,dragoonSpellAllowHealHp,dragoonSpellAllowRestoreMp,dragoonSpellAllowRestoreSp,dragoonSpellAllowRevive,dragoonSpellAllowCleanse,dragoonSpellAllowDrainHp,dragoonSpellAllowDrainMp,dragoonSpellAllowDrainSp,dragoonSpellAllowStatus,dragoonSpellAllowBuff,dragoonSpellAllowDebuff,dragoonSpellAllowRegenHp,dragoonSpellAllowRegenMp,dragoonSpellAllowRegenSp,
         monsterTotalStatsPerLevel,totalStatsMonstersUpperPercentBound,totalStatsMonstersLowerPercentBound,monsterDefenseFloor,monsterMagicDefenseFloor,hpStatMonsters,hpStatMonstersUpperPercentBound,hpStatMonstersLowerPercentBound,speedStatMonsters,speedStatMonstersUpperBound,speedStatMonstersLowerBound,statsVarianceMonsters,monsterElements,noElementMonsters,
-        shopAvailability,shopQuantity,shopQuantityUpperBound,shopQuantityLowerBound,shopQuantityLogic,shopContents,shopContentsItemPool,shopContentsEquipmentPool,shopContentsRecalled,shopDuplicates,itemCarryLimit,battleStage,battleStageList,battleMusic,escapeChance,escapeChanceUpperBound,escapeChanceLowerBound
+        shopAvailability,shopQuantity,shopQuantityUpperBound,shopQuantityLowerBound,shopQuantityLogic,shopContents,shopContentsItemPool,shopContentsEquipmentPool,shopContentsRecalled,shopDuplicates,itemCarryLimit,enemyFormation,enemyFormationPool,battleStage,battleStageList,battleMusic,escapeChance,escapeChanceUpperBound,escapeChanceLowerBound
         """).replaceAll("\\s", "").split(","));
     public static final Set<String> KEY_SET = Set.copyOf(new LinkedHashSet<>(KEYS));
     public static final Set<String> BOOLEAN_KEYS = Set.of(("""
@@ -86,9 +86,9 @@ public final class IrongoonConfigSchema {
     private static final Map<String, Setting> SETTINGS = buildSettings();
 
     static {
-        if(KEYS.size() != 128 || KEY_SET.size() != 128) throw new IllegalStateException("Irongoon config schema must contain exactly 128 unique keys");
-        if(BLUEPRINT_VALUES.size() != 128 || !BLUEPRINT_VALUES.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config blueprint must contain every canonical setting exactly once");
-        if(SETTINGS.size() != 128 || !SETTINGS.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config metadata must contain every canonical setting exactly once");
+        if(KEYS.size() != 130 || KEY_SET.size() != 130) throw new IllegalStateException("Irongoon config schema must contain exactly 130 unique keys");
+        if(BLUEPRINT_VALUES.size() != 130 || !BLUEPRINT_VALUES.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config blueprint must contain every canonical setting exactly once");
+        if(SETTINGS.size() != 130 || !SETTINGS.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config metadata must contain every canonical setting exactly once");
     }
 
     private IrongoonConfigSchema() {}
@@ -128,7 +128,7 @@ public final class IrongoonConfigSchema {
         if(key.startsWith("monster") || key.startsWith("hpStatMonsters") || key.startsWith("speedStatMonsters") || key.startsWith("totalStatsMonsters") || key.startsWith("statsVariance") || key.startsWith("noElementMonsters")) return Section.MONSTER_STATS_AND_ELEMENTS;
         if(key.startsWith("shop")) return Section.SHOPS;
         if(key.equals("itemCarryLimit")) return Section.ITEMS;
-        if(key.startsWith("battleStage") || key.startsWith("battleMusic") || key.startsWith("escapeChance")) return Section.ENCOUNTERS;
+        if(key.startsWith("enemyFormation") || key.startsWith("battleStage") || key.startsWith("battleMusic") || key.startsWith("escapeChance")) return Section.ENCOUNTERS;
         if(key.startsWith("character")) return Section.CHARACTER_ELEMENTS;
         if(key.startsWith("battleParty") || key.startsWith("partyRecruitment") || key.equals("enableAllCharacters")) return Section.PARTY;
         if(key.contains("Stat") || key.startsWith("bodyTotal") || key.startsWith("speed")) return Section.CHARACTER_STATS;
@@ -147,7 +147,7 @@ public final class IrongoonConfigSchema {
     private static Lifecycle lifecycle(final String key) {
         if(key.equals("enableAllCharacters") || key.equals("enableAllDragoons") || key.startsWith("partyRecruitment")) return Lifecycle.NEW_CAMPAIGN_ONLY;
         if(key.startsWith("escapeChance")) return Lifecycle.INACTIVE;
-        if(section(key) == Section.MONSTER_STATS_AND_ELEMENTS || key.startsWith("shop") || key.startsWith("item") || key.startsWith("battle")) return Lifecycle.NEXT_OWNING_EVENT;
+        if(section(key) == Section.MONSTER_STATS_AND_ELEMENTS || key.startsWith("shop") || key.startsWith("item") || key.startsWith("enemyFormation") || key.startsWith("battle")) return Lifecycle.NEXT_OWNING_EVENT;
         return Lifecycle.REBUILT_ON_LOAD;
     }
 
@@ -286,6 +286,8 @@ public final class IrongoonConfigSchema {
             case "shopQuantityLogic" -> ShopQuantityLogic.class;
             case "shopContents" -> ShopContents.class;
             case "shopDuplicates" -> ShopDuplicates.class;
+            case "enemyFormation" -> EnemyFormation.class;
+            case "enemyFormationPool" -> EnemyFormationPool.class;
             case "battleStage" -> BattleStage.class;
             case "battleMusic" -> BattleMusic.class;
             case "escapeChance" -> EscapeChance.class;

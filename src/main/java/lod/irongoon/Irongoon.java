@@ -64,6 +64,7 @@ import legend.game.modding.events.gamestate.GameLoadedEvent;
 import lod.irongoon.models.DivineFruit;
 import lod.irongoon.services.randomizer.Randomizer;
 import lod.irongoon.services.DataTables;
+import lod.irongoon.services.OrdinaryEncounters;
 import lod.irongoon.services.data.SeveredChainsLiveDataAdapter;
 
 import java.util.List;
@@ -94,6 +95,7 @@ public class Irongoon {
     private static final RegistryDelegate<StringConfigEntry> IRONGOON_LAST_SELECTED_PROFILE = CONFIG_REGISTRAR.register("irongoon_last_selected_profile", () -> new StringConfigEntry("", 2, ConfigStorageLocation.GLOBAL, ConfigCategory.OTHER));
     private static final RegistryDelegate<IrongoonSnapshotConfigEntry> IRONGOON_CONFIG_SNAPSHOT = CONFIG_REGISTRAR.register("irongoon_config_snapshot", () -> new IrongoonSnapshotConfigEntry(IRONGOON_CAMPAIGN_SEED.get(), IRONGOON_LAST_SELECTED_PROFILE.get()));
 
+    private final OrdinaryEncounters encounters = OrdinaryEncounters.getInstance();
     private final DataTables dataTables = DataTables.getInstance();
     private final Additions additions = Additions.getInstance();
     private final DragoonSpells dragoonSpells = DragoonSpells.getInstance();
@@ -118,6 +120,7 @@ public class Irongoon {
 
     @EventListener(priority = Priority.LOW)
     public void newGame(final NewGameEvent game) {
+        this.encounters.clear();
         // SC presets carry the campaign snapshot; only an absent snapshot selects a default profile.
         this.campaignConfig.applyNewCampaign(
             GameEngine.CONFIG,
@@ -148,6 +151,7 @@ public class Irongoon {
 
     @EventListener
     public void gameLoaded(final GameLoadedEvent game) {
+        this.encounters.clear();
         final IrongoonCampaignConfig.SelectionResult selection = this.campaignConfig.applyLoadedCampaign(
             GameEngine.CONFIG,
             IRONGOON_CONFIG_SNAPSHOT.get(),
@@ -367,12 +371,14 @@ public class Irongoon {
 
     @EventListener
   public void battleStarted(final BattleStartedEvent event) {
+    if(this.encounters.context(event.encounter) == null) this.encounters.clear();
     randomizer.beginDragoonElementBattle();
     this.dragoonSpells.beginBattle();
   }
 
   @EventListener
   public void battleEnded(final BattleEndedEvent event) {
+    this.encounters.clear();
     randomizer.endDragoonElementBattle();
     this.dragoonSpells.endBattle();
   }
@@ -395,7 +401,8 @@ public class Irongoon {
         processEncounter(event, event.directionalPathSegment.pathSegmentIndexAndDirection_00);
     }
 
-    private void processEncounter(final EncounterEvent event, final int mapIdentifierId) {
+    private void processEncounter(final EncounterEvent<?> event, final int mapIdentifierId) {
+        this.encounters.capture(event);
         final int scriptIndex = this.recruitment.projectedScriptIndex();
         this.finishRecruitmentScript();
         try {
@@ -405,7 +412,8 @@ public class Irongoon {
         }
     }
 
-    private void processGameplayEncounter(final EncounterEvent event, final int mapIdentifierId) {
+    private void processGameplayEncounter(final EncounterEvent<?> event, final int mapIdentifierId) {
+        if(event.encounter == null || event.encounter.getRegistryId() == null) return;
         var encounterEntryId = event.encounter.getRegistryId().entryId().toString();
 
         if(encounterEntryId.equals("zackwell_lavitzs_spirit")) return;
@@ -414,6 +422,10 @@ public class Irongoon {
         var gameState = event.getGameState();
 
         event.battleStageId = randomizer.doBattleStage(event.battleStageId, encounterUniqueId, mapIdentifierId);
+        if(this.encounters.context(event.encounter) != null) {
+            event.encounter = randomizer.doEnemyFormation(event);
+            this.encounters.expect(event.encounter);
+        }
 
         var charIds = gameState.charIds_88;
         var randomizedBattleParty = new IntArrayList(randomizer.doBattleParty(gameState.charData_32c, charIds));

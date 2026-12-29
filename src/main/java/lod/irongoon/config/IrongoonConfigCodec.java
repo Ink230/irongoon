@@ -177,6 +177,11 @@ public final class IrongoonConfigCodec {
             return seed;
         }
         if(!(value instanceof String enumValue) || enumValue.isBlank()) throw invalid(source, key, "an enum name");
+        if(key.equals("enemyFormation") || key.equals("enemyFormationPool")) {
+            final String normalized = enumValue.toUpperCase(java.util.Locale.ROOT);
+            validateEnum(key, normalized, source);
+            return normalized;
+        }
         validateEnum(key, enumValue, source);
         return enumValue;
     }
@@ -358,6 +363,8 @@ public final class IrongoonConfigCodec {
                 case "shopQuantityLogic" -> ShopQuantityLogic.valueOf(value);
                 case "shopContents" -> ShopContents.valueOf(value);
                 case "shopDuplicates" -> ShopDuplicates.valueOf(value);
+                case "enemyFormation" -> EnemyFormation.valueOf(value);
+                case "enemyFormationPool" -> EnemyFormationPool.valueOf(value);
                 case "battleStage" -> BattleStage.valueOf(value);
                 case "battleMusic" -> BattleMusic.valueOf(value);
                 case "escapeChance" -> EscapeChance.valueOf(value);

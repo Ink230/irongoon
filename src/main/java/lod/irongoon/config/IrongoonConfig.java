@@ -83,6 +83,8 @@ public class IrongoonConfig {
     public StatsVarianceMonsters statsVarianceMonsters;
     public ElementsMonsters monsterElements;
     public NoElementMonsters noElementMonsters;
+    public EnemyFormation enemyFormation = EnemyFormation.STOCK;
+    public EnemyFormationPool enemyFormationPool = EnemyFormationPool.SAME_AREA;
     public BattleStage battleStage;
     public List<Integer> battleStageList;
     public EscapeChance escapeChance;

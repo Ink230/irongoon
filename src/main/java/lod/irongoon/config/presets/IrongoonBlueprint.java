@@ -149,6 +149,8 @@ csvDataOverrides: FALSE
 # Randomizer
 useRandomSeedOnNewCampaign: TRUE
 # Encounters
+enemyFormation: STOCK
+enemyFormationPool: SAME_AREA
 battleStage: RANDOM
 battleStageList: []
 battleMusic: RANDOM
