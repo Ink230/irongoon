@@ -37,13 +37,11 @@ For repeatable, headless checks against a matching SC distribution, build `assem
 
 ## Addition colours and battle commands
 
-In Character Elements, set `additionGuideColour` to `CHARACTER_ELEMENT` to follow the active characterâ€™s resolved element. Use `DRAGOON_ELEMENT` for their Dragoon element. Both the guide and `additionCounterColour` support `STOCK`, `RANDOM_CAMPAIGN` and `RANDOM_CHARACTER`. Counters also support `CONTRASTING` and `OPPOSING_ELEMENT`. Stock keeps your SC colours.
+In Additions, set `additionGuideColour` to `CHARACTER_ELEMENT` to follow the active character’s resolved element. Use `DRAGOON_ELEMENT` for their Dragoon element. Both the guide and `additionCounterColour` support `STOCK`, `RANDOM_CAMPAIGN` and `RANDOM_CHARACTER`. Counters also support `CONTRASTING` and `OPPOSING_ELEMENT`. Stock keeps your SC colours.
 
 In Encounters, choose `battleCommands: RANDOM_CAMPAIGN` to repeat a set of restrictions whenever you meet the same formation, or `RANDOM_BATTLE` for a fresh roll each fight. The default is `STOCK`. Each checked command has an independent percentage chance of being disabled. Zero excludes a command. The menu keeps the same rolls when reopened. Story and tutorial restrictions take priority, and basic attacks stay available when an offensive alternative is missing.
 
-Use `additionCounterShieldColour` for the independent shield colour and `battleCommandChangeCharacter` for the Change Character restriction. Custom swap policies require Future.
-
-## Random encounters
+## Future random encounters
 
 These settings start off and apply only to verified random battles. Story fights, bosses and training keep their normal rules.
 
@@ -51,6 +49,14 @@ These settings start off and apply only to verified random battles. Story fights
 - `enemyFormationPool` defaults to `SAME_AREA`. Choose `GLOBAL` to include other areas. Replacements match the original music and escape chance. Rare formations are eligible, but most have no local match and stay unchanged
 - Set `monsterBehaviour` to `SEEDED_FORMATION` to change the relative frequency of existing attacks by enemy and formation. Duplicates share preferences. `PASSIVE` skips ordinary actions for supported non-rare enemies. Unrecognized or modified scripts stay unchanged. The default is `MAINTAIN_STOCK`
 - In non-rare battles, `battleDisableTurnRegen` stops positive turn recovery while preserving drains. `battleDisableHitRegen` stops MP and SP recovery from incoming hits. `battleDisableGuardHealing` removes base Guard healing while retaining damage reduction
+
+## Future character swaps
+
+Use the bundled spike engine. The Party menu offers stock, disabled, or 50% voluntary swap availability per battle, per campaign character or per turn. `battleCharacterSwapLimit` counts successful voluntary changes only. Zero means unlimited. Lock randomized party blocks voluntary changes when battle party randomization is active. The separate Change Character percentage in Encounters can also disable the command.
+
+Set `battleCharacterSwapForcedRotation` to a positive interval in normal player turns and enable `battleCharacterSwapDeathReplacement` to replace fallen allies first. Both work with voluntary swaps disabled. Automatic replacements take the first eligible living reserve unless random replacement is enabled. Random replacement also bypasses the voluntary selection menu. Boss only limits both types to recognized bosses. Protected encounters keep engine behaviour.
+
+Future also supports `additionCounterShieldColour` independently from the counter guide.
 
 # Builds & Releases
 
@@ -126,6 +132,16 @@ For option names, modes, and examples, see the [Config Reference](https://github
 
 Addition and Dragoon-spell randomization are currently found in the Latest Irongoon Future build.
 
+## Future preset integration
+
+This branch requires SC `main.spike-testing`, including the `config-presets-fixes` APIs for shared preset names, modified state, and detached drafts. Registry-based selectors before campaign start also require `load-registries-for-mod-menus` (#2793). Use the matching Future bundle; an engine JAR from unmodified SC `main` is insufficient.
+
+When Irongoon is loaded, SC's built-in preset list includes **Irongoon (Blueprint)**. This read-only preset embeds all current Blueprint settings from the shipped schema, independently of local YAML profiles. Use SC's **Add** action with it selected to create an editable copy, then edit Irongoon through the mod options menu. The built-in preset leaves the random campaign seed unset; saved user presets can capture a seed, and a fixed `publicSeed` with `useRandomSeedOnNewCampaign: FALSE` remains supported. No additional SC preset discovery change or `.dpre` installation step is required.
+
+In Irongoon's config menu, **Active Configuration** is the SC preset currently being edited. It is marked **(Modified)** when SC settings differ from that preset or when Irongoon has local, uncommitted edits. **Use settings** stages Irongoon edits in that configuration without writing a YAML file; when editing an SC preset, return to SC's preset editor and confirm its save prompt to persist them. Declining that prompt discards the preset draft and its original preset identity returns.
+
+**Load YAML Profile** is separate: it shows **Choose a profile...** when files are available, or a disabled **No YAML profiles found** when none exist. Loading one stages its settings without claiming that a YAML file is the active SC preset. **Save YAML Profile**, **Save YAML As...**, and **Rename YAML Profile** remain explicit file operations; the YAML File / Source row identifies their target. New campaigns use staged settings on start; existing campaigns use them after saving and reloading.
+
 # Game data sources
 
 Game data provides the starting values that your randomizer settings transform. Irongoon selects a source separately for each dataset:
@@ -148,6 +164,17 @@ Some rules are currently impossible, not implemented, or need further discussion
 # Contributing
 
 Anyone is welcome to contribute via Pull Requests or ideas on [Discord](https://discord.gg/legendofdragoon).
+
+## Manual preset checks
+
+Use the matching SC `main.spike-testing` build with `config-presets-fixes` and `load-registries-for-mod-menus` (#2793) for these checks:
+
+1. Load Irongoon and open new campaign setup. Confirm **Irongoon (Blueprint)** appears in the preset list. Select it, open Irongoon's configuration, and check the character, element, item, and equipment selectors
+2. In SC's preset editor, select **Irongoon (Blueprint)** and choose **Add**. Name the copy, open Irongoon, change a setting and campaign seed, choose **Use settings**, then confirm SC's save prompt. Reopen the preset and confirm both values remain
+3. Edit that saved preset again, change a setting, and choose **Use settings**, but decline SC's save prompt. Reopen it and confirm the previously saved value remains. Neither operation should create or overwrite a YAML profile
+4. Select the saved preset and start a campaign. Confirm its configured behavior, save, and reload. Open Irongoon from the in-game mod options, change a setting, choose **Use settings**, then save and reload again. Changes retain their documented lifecycle; new-campaign-only settings do not retroactively change an existing campaign
+5. Select an SC preset with Irongoon settings. In Irongoon, confirm **Active Configuration** shows that SC preset and the YAML loader shows **Choose a profile...** or **No YAML profiles found**. Change an SC setting and reopen Irongoon: the active name is marked **(Modified)**. Revert or cancel the SC draft and confirm the original preset name returns
+6. In new-campaign setup, change an Irongoon setting: **Active Configuration** is immediately marked **(Modified)**. Choose **Use settings** without saving the SC preset and confirm the active name remains modified. Save the preset, reopen it, and confirm it is clean. Load a YAML profile and confirm it appears only as the YAML file/source, never as the active SC preset
 
 # Credits / Resources
 
