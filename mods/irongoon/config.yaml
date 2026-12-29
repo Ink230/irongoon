@@ -58,6 +58,16 @@ battlePartyOverride: [] # slot0: rose, slot1: meru, slot2: randomized would be e
 battlePartySize: 3
 battlePartyPool: [] # list of char ids to randomize from ex: [4,0,2,5], empty is all available
 battlePartyDuplicates: TRUE
+# Future battle options
+additionCounterShieldColour: STOCK
+battleCharacterSwapping: STOCK
+battleCharacterSwapRandomReplacement: FALSE
+battleCharacterSwapLimit: 0
+battleCharacterSwapForcedRotation: 0
+battleCharacterSwapDeathReplacement: FALSE
+battleCharacterSwapLockRandomizedParty: FALSE
+battleCharacterSwapBossOnly: FALSE
+battleCommandChangeCharacter: 10
 # Battle options
 additionGuideColour: STOCK
 additionCounterColour: STOCK

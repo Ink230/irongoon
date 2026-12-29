@@ -37,9 +37,17 @@ For repeatable, headless checks against a matching SC distribution, build `assem
 
 ## Addition colours and battle commands
 
-In Character Elements, set `additionGuideColour` to `CHARACTER_ELEMENT` to follow the active character’s resolved element. Use `DRAGOON_ELEMENT` for their Dragoon element. Both the guide and `additionCounterColour` support `STOCK`, `RANDOM_CAMPAIGN` and `RANDOM_CHARACTER`. Counters also support `CONTRASTING` and `OPPOSING_ELEMENT`. Stock keeps your SC colours.
+In Additions, set `additionGuideColour` to `CHARACTER_ELEMENT` to follow the active character’s resolved element. Use `DRAGOON_ELEMENT` for their Dragoon element. Both the guide and `additionCounterColour` support `STOCK`, `RANDOM_CAMPAIGN` and `RANDOM_CHARACTER`. Counters also support `CONTRASTING` and `OPPOSING_ELEMENT`. Stock keeps your SC colours.
 
 In Encounters, choose `battleCommands: RANDOM_CAMPAIGN` to repeat a set of restrictions whenever you meet the same formation, or `RANDOM_BATTLE` for a fresh roll each fight. The default is `STOCK`. Each checked command has an independent percentage chance of being disabled. Zero excludes a command. The menu keeps the same rolls when reopened. Story and tutorial restrictions take priority, and basic attacks stay available when an offensive alternative is missing.
+
+## Future character swaps
+
+Use the bundled spike engine. The Party menu offers stock, disabled, or 50% voluntary swap availability per battle, per campaign character or per turn. `battleCharacterSwapLimit` counts successful voluntary changes only. Zero means unlimited. Lock randomized party blocks voluntary changes when battle party randomization is active. The separate Change Character percentage in Encounters can also disable the command.
+
+Set `battleCharacterSwapForcedRotation` to a positive interval in normal player turns and enable `battleCharacterSwapDeathReplacement` to replace fallen allies first. Both work with voluntary swaps disabled. Automatic replacements take the first eligible living reserve unless random replacement is enabled. Random replacement also bypasses the voluntary selection menu. Boss only limits both types to recognized bosses. Protected encounters keep engine behaviour.
+
+Future also supports `additionCounterShieldColour` independently from the counter guide.
 
 # Builds & Releases
 

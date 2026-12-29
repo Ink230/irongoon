@@ -347,6 +347,8 @@ public final class IrongoonConfigCodec {
                 case "additionGuideColour" -> AdditionGuideColour.valueOf(value);
                 case "additionCounterColour" -> AdditionCounterColour.valueOf(value);
                 case "battleCommands" -> BattleCommands.valueOf(value);
+                case "additionCounterShieldColour" -> AdditionCounterColour.valueOf(value);
+                case "battleCharacterSwapping" -> BattleCharacterSwapping.valueOf(value);
                 case "battleParty" -> BattleParty.valueOf(value);
                 case "enableAllDragoons" -> EnableAllDragoons.valueOf(value);
                 case "dragoonElements" -> DragoonElements.valueOf(value);

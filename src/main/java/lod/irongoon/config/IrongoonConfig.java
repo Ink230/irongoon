@@ -156,6 +156,15 @@ public class IrongoonConfig {
     public int battleCommandDragoonAttack;
     public int battleCommandSpells;
     public int battleCommandEscape;
+    public AdditionCounterColour additionCounterShieldColour;
+    public BattleCharacterSwapping battleCharacterSwapping;
+    public boolean battleCharacterSwapRandomReplacement;
+    public int battleCharacterSwapLimit;
+    public int battleCharacterSwapForcedRotation;
+    public boolean battleCharacterSwapDeathReplacement;
+    public boolean battleCharacterSwapLockRandomizedParty;
+    public boolean battleCharacterSwapBossOnly;
+    public int battleCommandChangeCharacter;
     public BattleParty battleParty;
     public List<Integer> battlePartyOverride;
     public int battlePartySize;

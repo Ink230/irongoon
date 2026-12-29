@@ -63,6 +63,11 @@ import legend.game.modding.events.gamestate.GameLoadedEvent;
 
 import lod.irongoon.models.DivineFruit;
 import legend.game.combat.ui.GatherBattleActionsEvent;
+import legend.game.modding.events.battle.BattleSwapCompletedEvent;
+import legend.game.modding.events.battle.BattleSwapEvent;
+import legend.lodmod.LodBattleActions;
+import legend.lodmod.LodEncounters;
+import lod.irongoon.services.randomizer.BattleSwapRandomizer;
 import lod.irongoon.services.randomizer.AdditionColourRandomizer;
 import lod.irongoon.services.randomizer.BattleCommandRandomizer;
 import lod.irongoon.services.randomizer.Randomizer;
@@ -98,6 +103,7 @@ public class Irongoon {
     private static final RegistryDelegate<IrongoonSnapshotConfigEntry> IRONGOON_CONFIG_SNAPSHOT = CONFIG_REGISTRAR.register("irongoon_config_snapshot", () -> new IrongoonSnapshotConfigEntry(IRONGOON_CAMPAIGN_SEED.get(), IRONGOON_LAST_SELECTED_PROFILE.get()));
 
     private final AdditionColourRandomizer additionColours = AdditionColourRandomizer.getInstance();
+    private final BattleSwapRandomizer swaps = BattleSwapRandomizer.getInstance();
     private final BattleCommandRandomizer battleCommands = BattleCommandRandomizer.getInstance();
     private final DataTables dataTables = DataTables.getInstance();
     private final Additions additions = Additions.getInstance();
@@ -258,6 +264,7 @@ public class Irongoon {
     private void refreshState() {
         this.additionColours.restore();
         this.battleCommands.end();
+        this.swaps.end();
         dataTables.initialize();
         additions.initialize();
     }
@@ -338,6 +345,7 @@ public class Irongoon {
 
     @EventListener(priority = Priority.LOWEST)
     public void monsterStats(final MonsterStatsEvent monster) {
+        if(legend.game.Scus94491BpeSegment_800b.encounter == LodEncounters.ENCOUNTER_TRAINING.get()) return;
         this.liveData.updateMonsterStats(monster);
 
         DivineFruit monsterStatsRandomized = randomizer.doMonsterStats(monster);
@@ -374,6 +382,7 @@ public class Irongoon {
 
     @EventListener
   public void battleStarted(final BattleStartedEvent event) {
+    this.swaps.begin(event.encounter);
     this.battleCommands.begin(event.encounter);
     randomizer.beginDragoonElementBattle();
     this.dragoonSpells.beginBattle();
@@ -383,6 +392,7 @@ public class Irongoon {
   public void battleEnded(final BattleEndedEvent event) {
     this.additionColours.restore();
     this.battleCommands.end();
+    this.swaps.end();
     randomizer.endDragoonElementBattle();
     this.dragoonSpells.endBattle();
   }
@@ -392,13 +402,28 @@ public class Irongoon {
     if(event.bent instanceof final PlayerBattleEntity player) {
       randomizer.synchronizeDragoonElementState(player);
       this.dragoonSpells.synchronize(player);
-      this.additionColours.apply(player);
+      this.swaps.playerTurn();
+      this.additionColours.apply(player, config.additionCounterShieldColour);
     }
   }
 
     @EventListener(priority = Priority.LOWEST)
     public void gatherBattleActions(final GatherBattleActionsEvent event) {
-        this.battleCommands.gather(event);
+        this.battleCommands.gather(event, LodBattleActions.CHARACTERS.get(), config.battleCommandChangeCharacter);
+        this.swaps.gather(event);
+    }
+
+    @EventListener(priority = Priority.LOWEST)
+    public void requestSwap(final BattleSwapEvent event) {
+        this.swaps.request(event);
+    }
+
+    @EventListener
+    public void completedSwap(final BattleSwapCompletedEvent event) {
+        this.swaps.completed(event);
+        randomizer.synchronizeDragoonElementState(event.player);
+        this.dragoonSpells.synchronize(event.player);
+        this.additionColours.apply(event.player, config.additionCounterShieldColour);
     }
 
     @EventListener
@@ -422,6 +447,7 @@ public class Irongoon {
     }
 
     private void processGameplayEncounter(final EncounterEvent event, final int mapIdentifierId) {
+        if(event.encounter == LodEncounters.ENCOUNTER_TRAINING.get()) return;
         var encounterEntryId = event.encounter.getRegistryId().entryId().toString();
 
         if(encounterEntryId.equals("zackwell_lavitzs_spirit")) return;
