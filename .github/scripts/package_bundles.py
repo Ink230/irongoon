@@ -126,9 +126,9 @@ def bundle(args):
             (stage / name).unlink(missing_ok=True)
     elif (stage / "launch.bat").exists():
         raise ValueError("Windows launcher in a Unix distribution; use a clean SC build")
-    with zipfile.ZipFile(OUTPUT / f"irongoon-v{version()}.zip") as archive:
+    with zipfile.ZipFile(OUTPUT / f"irongoon-v{version(getattr(args, 'version', None))}.zip") as archive:
         archive.extractall(stage / "mods")
-    require_file(stage / "mods" / f"irongoon-v{version()}.jar")
+    require_file(stage / "mods" / f"irongoon-v{version(getattr(args, 'version', None))}.jar")
     require_file(stage / "mods/irongoon/config.yaml")
     (stage / "isos").mkdir()
     (stage / "isos/help.txt").write_text("Place your own ISOs or BINs in this folder. Game images are not included.\n")
@@ -149,6 +149,7 @@ if __name__ == "__main__":
     version_parser = commands.add_parser("next-version")
     version_parser.add_argument("--tag", required=True)
     bundle_parser = commands.add_parser("bundle")
+    bundle_parser.add_argument("--version")
     bundle_parser.add_argument("--sc", type=Path, required=True)
     bundle_parser.add_argument("--sha", required=True)
     bundle_parser.add_argument("--platform", choices=PLATFORMS, required=True)

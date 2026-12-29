@@ -1,0 +1,135 @@
+name: Latest Irongoon RB3
+
+on:
+  push:
+    branches: [main.rb3]
+  pull_request:
+    branches: [main.rb3]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: irongoon-rb3-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SC_REPOSITORY: Legend-of-Dragoon-Modding/Severed-Chains
+
+jobs:
+  mod:
+    name: Package RB3 mod
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      sc_sha: ${{ steps.metadata.outputs.sc_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check release packaging and rebase safeguards
+        run: python .github/scripts/test_release_tools.py
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SC_REPOSITORY }}
+          ref: release-3.0.0
+          path: sc
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve build version and SC revision
+        id: metadata
+        run: |
+          version=$(cat .github/rb3-version.txt)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sc_sha=$(git -C sc rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "RB3 prerelease: v${version}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build SC RB3 dependency
+        working-directory: sc
+        env:
+          SC_SHA: ${{ steps.metadata.outputs.sc_sha }}
+        run: env GITHUB_SHA="$SC_SHA" ./gradlew --no-daemon assemble -Pos=linux -Parch=x86_64
+      - name: Build shaded Irongoon JAR and mod ZIP
+        env:
+          SC_SHA: ${{ steps.metadata.outputs.sc_sha }}
+          VERSION: ${{ steps.metadata.outputs.version }}
+        run: |
+          cp "sc/build/libs/lod-game-${SC_SHA}.jar" lod-game-snapshot-2.jar
+          java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon compileJava assemble shadowJar test "-PscEngineJar=sc/build/libs/lod-game-${SC_SHA}.jar"
+          python .github/scripts/package_bundles.py mod --jar "build/libs/irongoon-${GITHUB_SHA}-all.jar" --version "$VERSION"
+      - name: Verify native story recruitment and save compatibility
+        run: python tools/verify_party_recruitment.py --sc-distribution sc/build/libs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: irongoon-rb3-v${{ steps.metadata.outputs.version }}
+          path: build/bundles/irongoon-v${{ steps.metadata.outputs.version }}.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Update RB3 prerelease
+    needs: mod
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main.rb3'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: irongoon-rb3-v${{ needs.mod.outputs.version }}
+          path: bundles
+      - name: Publish Latest Irongoon RB3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.mod.outputs.version }}
+          SC_SHA: ${{ needs.mod.outputs.sc_sha }}
+          RELEASE_TAG: irongoon-rb3
+          RELEASE_TITLE: Latest Irongoon RB3
+          RELEASE_SHA: ${{ github.sha }}
+          BUNDLE_DIR: bundles
+          ASSET_COUNT: '1'
+          NOTES_FILE: notes.md
+        run: |
+          cat > notes.md <<EOF
+          Irongoon v${VERSION} prerelease from main.rb3 commit ${GITHUB_SHA}.
+
+          Built against SC RB3: ${SC_REPOSITORY}@${SC_SHA}.
+
+          Extract irongoon-v${VERSION}.zip into your SC mods directory. Remove the previous Irongoon JAR and back up your config before replacing the irongoon folder.
+
+          SC is not bundled. Source is available through GitHub's standard source downloads.
+
+          This rolling prerelease follows the 0.4.x line. Stable releases remain manual.
+          EOF
+          bash .github/scripts/publish_prerelease.sh
+
+  downstream:
+    needs: publish
+    if: github.event_name == 'push' && !github.event.created
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Import tested RB3 changes and start downstream builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-edit "$GITHUB_SHA"
+          git push origin HEAD:refs/heads/main
+          gh workflow run build-main.yml --ref main
+          gh workflow run build-bundles.yml --ref main

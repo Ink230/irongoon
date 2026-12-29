@@ -21,7 +21,7 @@ env:
 jobs:
   sync:
     name: Rebase main.future onto main
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -37,7 +37,7 @@ jobs:
         id: rebase
         env:
           MAIN_SHA: ${{ github.sha }}
-          PUBLISH_FUTURE: ${{ github.event_name == 'push' }}
+          PUBLISH_FUTURE: 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -46,7 +46,7 @@ jobs:
   mod:
     name: Build main.future against target SC
     needs: sync
-    if: ${{ !cancelled() && (needs.sync.result == 'success' || github.ref == 'refs/heads/main.future' || github.event_name != 'push') }}
+    if: ${{ !cancelled() && (needs.sync.result == 'success' || github.ref == 'refs/heads/main.future' || (github.event_name != 'push' && needs.sync.result == 'skipped')) }}
     runs-on: ubuntu-latest
     outputs:
       sc_sha: ${{ steps.metadata.outputs.sc_sha }}
@@ -77,7 +77,7 @@ jobs:
         shell: bash
         run: |
           echo "sc_sha=$(git -C sc rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "version=$(cat .github/build-version.txt)" >> "$GITHUB_OUTPUT"
+          echo "version=$(cat irongoon/.github/build-version.txt)" >> "$GITHUB_OUTPUT"
           echo "irongoon_sha=$(git -C irongoon rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Build SC dependency
         working-directory: sc
@@ -95,7 +95,7 @@ jobs:
             cd irongoon
             env GITHUB_SHA="$IRONGOON_SHA" java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon compileJava assemble shadowJar
           )
-          python .github/scripts/package_bundles.py mod --source irongoon --jar "irongoon/build/libs/irongoon-${IRONGOON_SHA}-all.jar"
+          python .github/scripts/package_bundles.py mod --version "${{ steps.metadata.outputs.version }}" --source irongoon --jar "irongoon/build/libs/irongoon-${IRONGOON_SHA}-all.jar"
       - uses: actions/upload-artifact@v4
         with:
           name: irongoon-v${{ steps.metadata.outputs.version }}
@@ -158,7 +158,7 @@ jobs:
           SC_SHA: ${{ needs.mod.outputs.sc_sha }}
         run: env GITHUB_SHA="$SC_SHA" ./gradlew --no-daemon assemble -Pos=${{ matrix.os }} -Parch=${{ matrix.arch }} -Psteamdeck=${{ matrix.steamdeck }}
       - name: Package and verify bundle
-        run: python .github/scripts/package_bundles.py bundle --sc sc --sha "${{ needs.mod.outputs.sc_sha }}" --platform "${{ matrix.platform }}"
+        run: python .github/scripts/package_bundles.py bundle --version "${{ needs.mod.outputs.version }}" --sc sc --sha "${{ needs.mod.outputs.sc_sha }}" --platform "${{ matrix.platform }}"
       - uses: actions/upload-artifact@v4
         with:
           name: sc-modified-irongoon-${{ matrix.platform }}

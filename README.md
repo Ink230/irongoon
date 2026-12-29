@@ -37,11 +37,17 @@ For repeatable, headless checks against a matching SC distribution, build `assem
 
 ## Addition colours and battle commands
 
-In Character Elements, set `additionGuideColour` to `CHARACTER_ELEMENT` to follow the active character’s resolved element. Use `DRAGOON_ELEMENT` for their Dragoon element. Both the guide and `additionCounterColour` support `STOCK`, `RANDOM_CAMPAIGN` and `RANDOM_CHARACTER`. Counters also support `CONTRASTING` and `OPPOSING_ELEMENT`. Stock keeps your SC colours.
+In Character Elements, set `additionGuideColour` to `CHARACTER_ELEMENT` to follow the active characterâ€™s resolved element. Use `DRAGOON_ELEMENT` for their Dragoon element. Both the guide and `additionCounterColour` support `STOCK`, `RANDOM_CAMPAIGN` and `RANDOM_CHARACTER`. Counters also support `CONTRASTING` and `OPPOSING_ELEMENT`. Stock keeps your SC colours.
 
 In Encounters, choose `battleCommands: RANDOM_CAMPAIGN` to repeat a set of restrictions whenever you meet the same formation, or `RANDOM_BATTLE` for a fresh roll each fight. The default is `STOCK`. Each checked command has an independent percentage chance of being disabled. Zero excludes a command. The menu keeps the same rolls when reopened. Story and tutorial restrictions take priority, and basic attacks stay available when an offensive alternative is missing.
 
 # Builds & Releases
+
+### [Latest Irongoon RB3](https://github.com/Ink230/irongoon/releases/tag/irongoon-rb3)
+
+- Use 0.4.x from `main.rb3` with stock Severed Chains RB3 (release-3.0.0)
+- Use 0.5.x from `main` with official SC main and 0.6.x from `main.future` with the matching spike bundle
+- The previous experimental 0.5.1 belongs to the Future line. Back up saves and profiles before switching engines
 
 ### [Latest Irongoon Build](https://github.com/Ink230/irongoon/releases/tag/irongoon-latest)
 

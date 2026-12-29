@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Only the two automated channels may be replaced; manual version tags are separate.
+# Only the three automated channels may be replaced; manual version tags are separate.
 case "$RELEASE_TAG" in
-  irongoon-latest|irongoon-future) ;;
+  irongoon-rb3|irongoon-latest|irongoon-future) ;;
   *) echo "Unsupported automated release tag: $RELEASE_TAG" >&2; exit 1 ;;
 esac
 

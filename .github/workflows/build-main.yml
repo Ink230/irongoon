@@ -41,16 +41,13 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Resolve stable release and SC revision
+      - name: Resolve build version and SC revision
         id: metadata
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          stable_tag=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)
-          version=$(python .github/scripts/package_bundles.py next-version --tag "$stable_tag")
+          version=$(cat .github/main-version.txt)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "sc_sha=$(git -C sc rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "Main prerelease: v${version} (latest stable: ${stable_tag})" >> "$GITHUB_STEP_SUMMARY"
+          echo "Main prerelease: v${version}" >> "$GITHUB_STEP_SUMMARY"
       - name: Build SC main dependency
         working-directory: sc
         env:
@@ -110,6 +107,6 @@ jobs:
 
           SC is not bundled. Source is available through GitHub's standard source downloads.
 
-          The version is the latest stable release plus one patch. This rolling prerelease does not create a v${VERSION} tag or publish a stable release; actual releases remain manual.
+          This rolling prerelease follows the 0.5.x line. Stable releases remain manual.
           EOF
           bash .github/scripts/publish_prerelease.sh
