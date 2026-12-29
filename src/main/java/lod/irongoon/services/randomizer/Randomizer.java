@@ -5,11 +5,14 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import legend.game.characters.CharacterData2c;
 import legend.game.characters.Element;
 import legend.game.combat.bent.PlayerBattleEntity;
+import legend.game.combat.encounters.Encounter;
+import legend.game.modding.events.gamestate.EncounterEvent;
 import legend.game.inventory.Equipment;
 import legend.game.inventory.InventoryEntry;
 import legend.game.inventory.Item;
 import legend.game.inventory.ItemStack;
 import legend.game.inventory.screens.ShopScreen;
+import legend.game.modding.events.battle.LoadEnemyEvent;
 import legend.game.modding.events.battle.MonsterStatsEvent;
 import legend.game.modding.events.submap.SubmapWarpEvent;
 import legend.game.types.EquipmentSlot;
@@ -18,6 +21,9 @@ import legend.game.types.Shop;
 import legend.lodmod.LodEquipment;
 import lod.irongoon.config.IrongoonConfig;
 import lod.irongoon.data.BattleParty;
+import lod.irongoon.data.EnemyFormation;
+import lod.irongoon.data.EnemyFormationPool;
+import lod.irongoon.services.OrdinaryEncounters;
 import lod.irongoon.data.EnableAllCharacters;
 import lod.irongoon.models.DivineFruit;
 import lod.irongoon.registries.IrongoonEquipment;
@@ -56,6 +62,7 @@ public class Randomizer {
     private final MonsterHPRandomizer monsterHPRandomizer = MonsterHPRandomizer.getInstance();
     private final MonsterSpeedRandomizer monsterSpeedRandomizer = MonsterSpeedRandomizer.getInstance();
     private final MonsterElementRandomizer monsterElementRandomizer = MonsterElementRandomizer.getInstance();
+    private final EnemyFormationRandomizer enemyFormations = EnemyFormationRandomizer.getInstance();
     private final BattleStageRandomizer battleStageRandomizer = BattleStageRandomizer.getInstance();
     private final EscapeChanceRandomizer escapeChanceRandomizer = EscapeChanceRandomizer.getInstance();
     private final ShopAvailabilityRandomizer shopAvailabilityRandomizer = ShopAvailabilityRandomizer.getInstance();
@@ -183,6 +190,24 @@ public class Randomizer {
     this.dragoonElementRandomizer.synchronize(bent);
   }
 
+    /** Call only after confirming the actual formation came from a random encounter. */
+    public void doMonsterBehaviour(final LoadEnemyEvent event, final boolean rare) {
+        final int enemyId = event.enemyId;
+        switch(config.monsterBehaviour) {
+            case MAINTAIN_STOCK -> {}
+            case SEEDED_FORMATION -> {
+                final long seed = config.seed ^ ((long) event.encounter.getRegistryId().toString().hashCode() << 32);
+                event.scriptFuture = event.scriptFuture.thenApply(script ->
+                    MonsterBehaviourRandomizer.getInstance().preferActions(script, enemyId, seed));
+            }
+            case PASSIVE -> {
+                if(rare) return;
+                event.scriptFuture = event.scriptFuture.thenApply(script ->
+                    MonsterBehaviourRandomizer.getInstance().passive(script, enemyId));
+            }
+        }
+    }
+
   public DivineFruit doMonsterStats(MonsterStatsEvent monster) {
         return switch (config.monsterTotalStatsPerLevel) {
             case RANDOMIZE_BOUNDS -> monsterStatsRandomizer.randomizeWithBounds(monster.enemyId);
@@ -224,6 +249,20 @@ public class Randomizer {
                 monsterStatsRandomizer.varianceStats(monsterStats, monsterHP, monsterSpeed);
                 break;
         }
+    }
+
+    public Encounter doEnemyFormation(final EncounterEvent<?> event) {
+        final var encounters = OrdinaryEncounters.getInstance();
+        final var context = encounters.context(event.encounter);
+        if(context == null || config.enemyFormation == EnemyFormation.STOCK) return event.encounter;
+
+        final var choices = encounters.alternatives(event, config.enemyFormationPool == EnemyFormationPool.GLOBAL);
+        if(choices.isEmpty()) return event.encounter;
+        return switch(config.enemyFormation) {
+            case STOCK -> event.encounter;
+            case RANDOM_CAMPAIGN -> this.enemyFormations.campaign(context, choices, config.seed);
+            case RANDOM_BATTLE -> this.enemyFormations.battle(choices);
+        };
     }
 
     public int doBattleStage(final int battleStageId, final int encounterId, final int submapId) {

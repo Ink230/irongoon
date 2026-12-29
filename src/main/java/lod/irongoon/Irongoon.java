@@ -11,7 +11,10 @@ import legend.game.inventory.EquipmentRegistryEvent;
 import legend.game.inventory.GatherEquipmentTypesEvent;
 import legend.game.inventory.ItemStack;
 import legend.game.modding.events.battle.BattleEntityTurnEvent;
+import legend.game.combat.encounters.Encounter;
 import legend.game.modding.events.battle.BattleEndedEvent;
+import legend.game.modding.events.battle.LoadEnemyEvent;
+import lod.irongoon.services.BattleModifiers;
 import legend.game.modding.events.battle.BattleMusicEvent;
 import legend.game.modding.events.battle.BattleStartedEvent;
 import legend.game.modding.events.battle.MonsterStatsEvent;
@@ -72,6 +75,7 @@ import lod.irongoon.services.randomizer.AdditionColourRandomizer;
 import lod.irongoon.services.randomizer.BattleCommandRandomizer;
 import lod.irongoon.services.randomizer.Randomizer;
 import lod.irongoon.services.DataTables;
+import lod.irongoon.services.OrdinaryEncounters;
 import lod.irongoon.services.data.SeveredChainsLiveDataAdapter;
 
 import java.util.List;
@@ -105,6 +109,7 @@ public class Irongoon {
     private final AdditionColourRandomizer additionColours = AdditionColourRandomizer.getInstance();
     private final BattleSwapRandomizer swaps = BattleSwapRandomizer.getInstance();
     private final BattleCommandRandomizer battleCommands = BattleCommandRandomizer.getInstance();
+    private final OrdinaryEncounters encounters = OrdinaryEncounters.getInstance();
     private final DataTables dataTables = DataTables.getInstance();
     private final Additions additions = Additions.getInstance();
     private final DragoonSpells dragoonSpells = DragoonSpells.getInstance();
@@ -129,6 +134,7 @@ public class Irongoon {
 
     @EventListener(priority = Priority.LOW)
     public void newGame(final NewGameEvent game) {
+        this.encounters.clear();
         // SC presets carry the campaign snapshot; only an absent snapshot selects a default profile.
         this.campaignConfig.applyNewCampaign(
             GameEngine.CONFIG,
@@ -159,6 +165,7 @@ public class Irongoon {
 
     @EventListener
     public void gameLoaded(final GameLoadedEvent game) {
+        this.encounters.clear();
         final IrongoonCampaignConfig.SelectionResult selection = this.campaignConfig.applyLoadedCampaign(
             GameEngine.CONFIG,
             IRONGOON_CONFIG_SNAPSHOT.get(),
@@ -381,11 +388,35 @@ public class Irongoon {
     }
 
     @EventListener
+  public void loadEnemy(final LoadEnemyEvent event) {
+    if(this.encounters.context(event.encounter) != null) {
+      randomizer.doMonsterBehaviour(event, this.encounters.isRare(event.encounter));
+    }
+  }
+
+  private boolean allowsModifiers(final Encounter encounter) {
+    if(!config.battleDisableTurnRegen && !config.battleDisableHitRegen && !config.battleDisableGuardHealing) return false;
+    final var context = this.encounters.context(encounter);
+    return context != null && !this.encounters.isRare(context.original()) && !this.encounters.isRare(encounter);
+  }
+
+  private void applyBattleModifiers(final Encounter encounter, final boolean entry) {
+    if(!this.allowsModifiers(encounter)) return;
+    final var modifiers = BattleModifiers.getInstance();
+    for(final var state : battleState_8006e398.playerBents_e40) {
+      if(entry) modifiers.applyAtBattleEntry(state.innerStruct_00);
+      else modifiers.apply(state.innerStruct_00);
+    }
+  }
+
+  @EventListener
   public void battleStarted(final BattleStartedEvent event) {
     this.swaps.begin(event.encounter);
     this.battleCommands.begin(event.encounter);
+    if(this.encounters.context(event.encounter) == null) this.encounters.clear();
     randomizer.beginDragoonElementBattle();
     this.dragoonSpells.beginBattle();
+    this.applyBattleModifiers(event.encounter, true);
   }
 
   @EventListener
@@ -393,12 +424,14 @@ public class Irongoon {
     this.additionColours.restore();
     this.battleCommands.end();
     this.swaps.end();
+    this.encounters.clear();
     randomizer.endDragoonElementBattle();
     this.dragoonSpells.endBattle();
   }
 
   @EventListener
   public void battleEntityTurn(final BattleEntityTurnEvent<?> event) {
+    this.applyBattleModifiers(event.encounter, false);
     if(event.bent instanceof final PlayerBattleEntity player) {
       randomizer.synchronizeDragoonElementState(player);
       this.dragoonSpells.synchronize(player);
@@ -421,6 +454,7 @@ public class Irongoon {
     @EventListener
     public void completedSwap(final BattleSwapCompletedEvent event) {
         this.swaps.completed(event);
+        if(this.allowsModifiers(event.encounter)) BattleModifiers.getInstance().applyAtBattleEntry(event.player);
         randomizer.synchronizeDragoonElementState(event.player);
         this.dragoonSpells.synchronize(event.player);
         this.additionColours.apply(event.player, config.additionCounterShieldColour);
@@ -436,7 +470,8 @@ public class Irongoon {
         processEncounter(event, event.directionalPathSegment.pathSegmentIndexAndDirection_00);
     }
 
-    private void processEncounter(final EncounterEvent event, final int mapIdentifierId) {
+    private void processEncounter(final EncounterEvent<?> event, final int mapIdentifierId) {
+        this.encounters.capture(event);
         final int scriptIndex = this.recruitment.projectedScriptIndex();
         this.finishRecruitmentScript();
         try {
@@ -446,8 +481,9 @@ public class Irongoon {
         }
     }
 
-    private void processGameplayEncounter(final EncounterEvent event, final int mapIdentifierId) {
+    private void processGameplayEncounter(final EncounterEvent<?> event, final int mapIdentifierId) {
         if(event.encounter == LodEncounters.ENCOUNTER_TRAINING.get()) return;
+        if(event.encounter == null || event.encounter.getRegistryId() == null) return;
         var encounterEntryId = event.encounter.getRegistryId().entryId().toString();
 
         if(encounterEntryId.equals("zackwell_lavitzs_spirit")) return;
@@ -456,6 +492,10 @@ public class Irongoon {
         var gameState = event.getGameState();
 
         event.battleStageId = randomizer.doBattleStage(event.battleStageId, encounterUniqueId, mapIdentifierId);
+        if(this.encounters.context(event.encounter) != null) {
+            event.encounter = randomizer.doEnemyFormation(event);
+            this.encounters.expect(event.encounter);
+        }
 
         var charIds = gameState.charIds_88;
         var randomizedBattleParty = new IntArrayList(randomizer.doBattleParty(gameState.charData_32c, charIds));

@@ -141,6 +141,7 @@ speedStatMonstersUpperBound: 70
 speedStatMonstersLowerBound: 30
 statsVarianceMonsters: RANDOM_PERCENT_BOUNDS
 monsterElements: RANDOMIZE
+monsterBehaviour: MAINTAIN_STOCK
 noElementMonsters: EXCLUDE
 # Shops
 shopAvailability: STOCK
@@ -172,9 +173,14 @@ csvDataOverrides: FALSE
 # Randomizer
 useRandomSeedOnNewCampaign: TRUE
 # Encounters
+enemyFormation: STOCK
+enemyFormationPool: SAME_AREA
 battleStage: RANDOM
 battleStageList: []
 battleMusic: RANDOM
+battleDisableTurnRegen: FALSE
+battleDisableHitRegen: FALSE
+battleDisableGuardHealing: FALSE
 escapeChance: RANDOMIZE_BOUNDS
 escapeChanceUpperBound: 99
 escapeChanceLowerBound: 1

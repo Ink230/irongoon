@@ -72,12 +72,13 @@ public final class IrongoonConfigSchema {
         additionGuideColour,additionCounterColour,battleCommands,battleCommandAttack,battleCommandGuard,battleCommandItems,battleCommandAdditions,battleCommandTransform,battleCommandSpecial,battleCommandDragoonAttack,battleCommandSpells,battleCommandEscape,
         enableAllDragoons,dragoonTotalStatsPerLevel,dragoonStatsBounds,dragoonTotalStatsDistributionPerLevel,dragoonElements,dragoonNoElement,dragoonElementOverride,dragoonSpellUnlocks,dragoonSpellRandomizationPool,dragoonSpellStats,dragoonSpellRandomizePower,dragoonSpellPowerLowerPercentBound,dragoonSpellPowerUpperPercentBound,dragoonSpellMpCosts,dragoonSpellMpCostLowerBound,dragoonSpellMpCostUpperBound,dragoonSpellRandomizeAccuracy,dragoonSpellAccuracyLowerBound,dragoonSpellAccuracyUpperBound,dragoonSpellRandomizeStatusChance,dragoonSpellStatusChanceLowerBound,dragoonSpellStatusChanceUpperBound,dragoonSpellElements,dragoonSpellNoElement,dragoonSpellEffects,dragoonSpellAllowDamage,dragoonSpellAllowHealHp,dragoonSpellAllowRestoreMp,dragoonSpellAllowRestoreSp,dragoonSpellAllowRevive,dragoonSpellAllowCleanse,dragoonSpellAllowDrainHp,dragoonSpellAllowDrainMp,dragoonSpellAllowDrainSp,dragoonSpellAllowStatus,dragoonSpellAllowBuff,dragoonSpellAllowDebuff,dragoonSpellAllowRegenHp,dragoonSpellAllowRegenMp,dragoonSpellAllowRegenSp,
         monsterTotalStatsPerLevel,totalStatsMonstersUpperPercentBound,totalStatsMonstersLowerPercentBound,monsterDefenseFloor,monsterMagicDefenseFloor,hpStatMonsters,hpStatMonstersUpperPercentBound,hpStatMonstersLowerPercentBound,speedStatMonsters,speedStatMonstersUpperBound,speedStatMonstersLowerBound,statsVarianceMonsters,monsterElements,noElementMonsters,
-        shopAvailability,shopQuantity,shopQuantityUpperBound,shopQuantityLowerBound,shopQuantityLogic,shopContents,shopContentsItemPool,shopContentsEquipmentPool,shopContentsRecalled,shopDuplicates,itemCarryLimit,battleStage,battleStageList,battleMusic,escapeChance,escapeChanceUpperBound,escapeChanceLowerBound
+        monsterBehaviour,
+        shopAvailability,shopQuantity,shopQuantityUpperBound,shopQuantityLowerBound,shopQuantityLogic,shopContents,shopContentsItemPool,shopContentsEquipmentPool,shopContentsRecalled,shopDuplicates,itemCarryLimit,enemyFormation,enemyFormationPool,battleStage,battleStageList,battleMusic,battleDisableTurnRegen,battleDisableHitRegen,battleDisableGuardHealing,escapeChance,escapeChanceUpperBound,escapeChanceLowerBound
         """).replaceAll("\\s", "").split(","));
     public static final Set<String> KEY_SET = Set.copyOf(new LinkedHashSet<>(KEYS));
     public static final Set<String> BOOLEAN_KEYS = Set.of(("""
         battleCharacterSwapRandomReplacement,battleCharacterSwapDeathReplacement,battleCharacterSwapLockRandomizedParty,battleCharacterSwapBossOnly,
-        useRandomSeedOnNewCampaign,csvDataOverrides,additionRandomizeDamage,additionRandomizeSp,additionRandomizeDamageScaling,additionRandomizeSpScaling,additionNoElement,additionStatusAllowPetrify,additionStatusAllowBewitch,additionStatusAllowConfuse,additionStatusAllowFear,additionStatusAllowStun,additionStatusAllowWeaponBlock,additionStatusAllowDispirit,additionStatusAllowPoison,characterNoElement,battlePartyDuplicates,dragoonNoElement,dragoonSpellRandomizePower,dragoonSpellRandomizeAccuracy,dragoonSpellRandomizeStatusChance,dragoonSpellNoElement,dragoonSpellAllowDamage,dragoonSpellAllowHealHp,dragoonSpellAllowRestoreMp,dragoonSpellAllowRestoreSp,dragoonSpellAllowRevive,dragoonSpellAllowCleanse,dragoonSpellAllowDrainHp,dragoonSpellAllowDrainMp,dragoonSpellAllowDrainSp,dragoonSpellAllowStatus,dragoonSpellAllowBuff,dragoonSpellAllowDebuff,dragoonSpellAllowRegenHp,dragoonSpellAllowRegenMp,dragoonSpellAllowRegenSp
+        battleDisableTurnRegen,battleDisableHitRegen,battleDisableGuardHealing,useRandomSeedOnNewCampaign,csvDataOverrides,additionRandomizeDamage,additionRandomizeSp,additionRandomizeDamageScaling,additionRandomizeSpScaling,additionNoElement,additionStatusAllowPetrify,additionStatusAllowBewitch,additionStatusAllowConfuse,additionStatusAllowFear,additionStatusAllowStun,additionStatusAllowWeaponBlock,additionStatusAllowDispirit,additionStatusAllowPoison,characterNoElement,battlePartyDuplicates,dragoonNoElement,dragoonSpellRandomizePower,dragoonSpellRandomizeAccuracy,dragoonSpellRandomizeStatusChance,dragoonSpellNoElement,dragoonSpellAllowDamage,dragoonSpellAllowHealHp,dragoonSpellAllowRestoreMp,dragoonSpellAllowRestoreSp,dragoonSpellAllowRevive,dragoonSpellAllowCleanse,dragoonSpellAllowDrainHp,dragoonSpellAllowDrainMp,dragoonSpellAllowDrainSp,dragoonSpellAllowStatus,dragoonSpellAllowBuff,dragoonSpellAllowDebuff,dragoonSpellAllowRegenHp,dragoonSpellAllowRegenMp,dragoonSpellAllowRegenSp
         """).replaceAll("\\s", "").split(","));
     public static final Set<String> INTEGER_KEYS = Set.of(("""
         battleCharacterSwapLimit,battleCharacterSwapForcedRotation,battleCommandChangeCharacter,
@@ -91,9 +92,9 @@ public final class IrongoonConfigSchema {
     private static final Map<String, Setting> SETTINGS = buildSettings();
 
     static {
-        if(KEYS.size() != 149 || KEY_SET.size() != 149) throw new IllegalStateException("Irongoon config schema must contain exactly 149 unique keys");
-        if(BLUEPRINT_VALUES.size() != 149 || !BLUEPRINT_VALUES.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config blueprint must contain every canonical setting exactly once");
-        if(SETTINGS.size() != 149 || !SETTINGS.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config metadata must contain every canonical setting exactly once");
+        if(KEYS.size() != 155 || KEY_SET.size() != 155) throw new IllegalStateException("Irongoon config schema must contain exactly 155 unique keys");
+        if(BLUEPRINT_VALUES.size() != 155 || !BLUEPRINT_VALUES.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config blueprint must contain every canonical setting exactly once");
+        if(SETTINGS.size() != 155 || !SETTINGS.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config metadata must contain every canonical setting exactly once");
     }
 
     private IrongoonConfigSchema() {}
@@ -134,7 +135,7 @@ public final class IrongoonConfigSchema {
         if(key.startsWith("shop")) return Section.SHOPS;
         if(key.equals("itemCarryLimit")) return Section.ITEMS;
         if(key.startsWith("battleCommand")) return Section.ENCOUNTERS;
-        if(key.startsWith("battleStage") || key.startsWith("battleMusic") || key.startsWith("escapeChance")) return Section.ENCOUNTERS;
+        if(key.startsWith("enemyFormation") || key.startsWith("battleDisable") || key.startsWith("battleStage") || key.startsWith("battleMusic") || key.startsWith("escapeChance")) return Section.ENCOUNTERS;
         if(key.startsWith("character")) return Section.CHARACTER_ELEMENTS;
         if(key.startsWith("battleCharacterSwap")) return Section.PARTY;
         if(key.startsWith("battleParty") || key.startsWith("partyRecruitment") || key.equals("enableAllCharacters")) return Section.PARTY;
@@ -155,7 +156,7 @@ public final class IrongoonConfigSchema {
         if(key.equals("enableAllCharacters") || key.equals("enableAllDragoons") || key.startsWith("partyRecruitment")) return Lifecycle.NEW_CAMPAIGN_ONLY;
         if(key.endsWith("Colour") && key.startsWith("addition")) return Lifecycle.NEXT_OWNING_EVENT;
         if(key.startsWith("escapeChance")) return Lifecycle.INACTIVE;
-        if(section(key) == Section.MONSTER_STATS_AND_ELEMENTS || key.startsWith("shop") || key.startsWith("item") || key.startsWith("battle")) return Lifecycle.NEXT_OWNING_EVENT;
+        if(section(key) == Section.MONSTER_STATS_AND_ELEMENTS || key.startsWith("shop") || key.startsWith("item") || key.startsWith("enemyFormation") || key.startsWith("battle")) return Lifecycle.NEXT_OWNING_EVENT;
         return Lifecycle.REBUILT_ON_LOAD;
     }
 
@@ -293,12 +294,15 @@ public final class IrongoonConfigSchema {
             case "speedStatMonsters" -> SpeedStatMonsters.class;
             case "statsVarianceMonsters" -> StatsVarianceMonsters.class;
             case "monsterElements" -> ElementsMonsters.class;
+            case "monsterBehaviour" -> MonsterBehaviour.class;
             case "noElementMonsters" -> NoElementMonsters.class;
             case "shopAvailability" -> ShopAvailability.class;
             case "shopQuantity" -> ShopQuantity.class;
             case "shopQuantityLogic" -> ShopQuantityLogic.class;
             case "shopContents" -> ShopContents.class;
             case "shopDuplicates" -> ShopDuplicates.class;
+            case "enemyFormation" -> EnemyFormation.class;
+            case "enemyFormationPool" -> EnemyFormationPool.class;
             case "battleStage" -> BattleStage.class;
             case "battleMusic" -> BattleMusic.class;
             case "escapeChance" -> EscapeChance.class;
@@ -350,6 +354,7 @@ public final class IrongoonConfigSchema {
     }
 
     private static String help(final String key) {
+        if(key.equals("monsterBehaviour")) return "In verified random battles, favor existing attacks by seed and formation or skip normal actions for non-rare enemies. Duplicates share preferences. Unsupported scripts stay unchanged.";
         if(key.equals("partyRecruitment")) return "Shuffle all nine story recruitment positions, including the starting character, once per campaign. Unlock All Characters takes precedence. New campaign only.";
         if(key.equals("partyRecruitmentReplacements")) return "Replace the outgoing recruit or retain them and add the successor. Unlock All Characters prevents removals. New campaign only.";
         if(key.equals("partyRecruitmentTemporaryRemovals")) return "Follow temporary story absences for the assigned character, or ignore them. Unlock All Characters prevents removals. New campaign only.";

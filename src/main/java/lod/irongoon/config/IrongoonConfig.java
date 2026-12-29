@@ -82,7 +82,10 @@ public class IrongoonConfig {
     public int speedStatMonstersLowerBound;
     public StatsVarianceMonsters statsVarianceMonsters;
     public ElementsMonsters monsterElements;
+    public MonsterBehaviour monsterBehaviour = MonsterBehaviour.MAINTAIN_STOCK;
     public NoElementMonsters noElementMonsters;
+    public EnemyFormation enemyFormation = EnemyFormation.STOCK;
+    public EnemyFormationPool enemyFormationPool = EnemyFormationPool.SAME_AREA;
     public BattleStage battleStage;
     public List<Integer> battleStageList;
     public EscapeChance escapeChance;
@@ -99,6 +102,9 @@ public class IrongoonConfig {
     public List<String> shopContentsRecalled;
     public ShopDuplicates shopDuplicates;
     public BattleMusic battleMusic;
+    public boolean battleDisableTurnRegen;
+    public boolean battleDisableHitRegen;
+    public boolean battleDisableGuardHealing;
     public int itemCarryLimit;
     public CharacterElements characterElements;
     public boolean characterNoElement;
