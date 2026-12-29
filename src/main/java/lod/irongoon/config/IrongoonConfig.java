@@ -78,6 +78,18 @@ public class IrongoonConfig {
     public PartyRecruitment partyRecruitment;
     public PartyRecruitmentReplacements partyRecruitmentReplacements;
     public PartyRecruitmentTemporaryRemovals partyRecruitmentTemporaryRemovals;
+    public AdditionGuideColour additionGuideColour;
+    public AdditionCounterColour additionCounterColour;
+    public BattleCommands battleCommands;
+    public int battleCommandAttack;
+    public int battleCommandGuard;
+    public int battleCommandItems;
+    public int battleCommandAdditions;
+    public int battleCommandTransform;
+    public int battleCommandSpecial;
+    public int battleCommandDragoonAttack;
+    public int battleCommandSpells;
+    public int battleCommandEscape;
     public BattleParty battleParty;
     public List<Integer> battlePartyOverride;
     public int battlePartySize;

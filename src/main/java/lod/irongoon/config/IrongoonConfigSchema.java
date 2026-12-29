@@ -68,6 +68,7 @@ public final class IrongoonConfigSchema {
         publicSeed,useRandomSeedOnNewCampaign,csvDataOverrides,
 
         bodyTotalStatsPerLevel,bodyTotalStatsBounds,bodyTotalStatsDistributionPerLevel,hpStatPerLevel,hpStatUpperPercentBound,hpStatLowerPercentBound,speedStatPerLevel,speedStatUpperPercentBound,speedStatLowerPercentBound,characterElements,characterNoElement,characterElementOverride,enableAllCharacters,partyRecruitment,partyRecruitmentReplacements,partyRecruitmentTemporaryRemovals,battleParty,battlePartyOverride,battlePartySize,battlePartyPool,battlePartyDuplicates,
+        additionGuideColour,additionCounterColour,battleCommands,battleCommandAttack,battleCommandGuard,battleCommandItems,battleCommandAdditions,battleCommandTransform,battleCommandSpecial,battleCommandDragoonAttack,battleCommandSpells,battleCommandEscape,
         enableAllDragoons,dragoonTotalStatsPerLevel,dragoonStatsBounds,dragoonTotalStatsDistributionPerLevel,dragoonElements,dragoonNoElement,dragoonElementOverride,
         monsterTotalStatsPerLevel,totalStatsMonstersUpperPercentBound,totalStatsMonstersLowerPercentBound,monsterDefenseFloor,monsterMagicDefenseFloor,hpStatMonsters,hpStatMonstersUpperPercentBound,hpStatMonstersLowerPercentBound,speedStatMonsters,speedStatMonstersUpperBound,speedStatMonstersLowerBound,statsVarianceMonsters,monsterElements,noElementMonsters,
         shopAvailability,shopQuantity,shopQuantityUpperBound,shopQuantityLowerBound,shopQuantityLogic,shopContents,shopContentsItemPool,shopContentsEquipmentPool,shopContentsRecalled,shopDuplicates,itemCarryLimit,battleStage,battleStageList,battleMusic,escapeChance,escapeChanceUpperBound,escapeChanceLowerBound
@@ -77,6 +78,7 @@ public final class IrongoonConfigSchema {
         useRandomSeedOnNewCampaign,csvDataOverrides,characterNoElement,battlePartyDuplicates,dragoonNoElement,
         """).replaceAll("\\s", "").split(","));
     public static final Set<String> INTEGER_KEYS = Set.of(("""
+        battleCommandAttack,battleCommandGuard,battleCommandItems,battleCommandAdditions,battleCommandTransform,battleCommandSpecial,battleCommandDragoonAttack,battleCommandSpells,battleCommandEscape,
         hpStatUpperPercentBound,hpStatLowerPercentBound,speedStatUpperPercentBound,speedStatLowerPercentBound,battlePartySize,totalStatsMonstersUpperPercentBound,totalStatsMonstersLowerPercentBound,monsterDefenseFloor,monsterMagicDefenseFloor,hpStatMonstersUpperPercentBound,hpStatMonstersLowerPercentBound,speedStatMonstersUpperBound,speedStatMonstersLowerBound,shopQuantityUpperBound,shopQuantityLowerBound,itemCarryLimit,escapeChanceUpperBound,escapeChanceLowerBound
         """).replaceAll("\\s", "").split(","));
     public static final Set<String> INTEGER_LIST_KEYS = Set.of("battlePartyOverride", "battlePartyPool", "battleStageList");
@@ -86,9 +88,9 @@ public final class IrongoonConfigSchema {
     private static final Map<String, Setting> SETTINGS = buildSettings();
 
     static {
-        if(KEYS.size() != 62 || KEY_SET.size() != 62) throw new IllegalStateException("Irongoon config schema must contain exactly 62 unique keys");
-        if(BLUEPRINT_VALUES.size() != 62 || !BLUEPRINT_VALUES.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config blueprint must contain every canonical setting exactly once");
-        if(SETTINGS.size() != 62 || !SETTINGS.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config metadata must contain every canonical setting exactly once");
+        if(KEYS.size() != 74 || KEY_SET.size() != 74) throw new IllegalStateException("Irongoon config schema must contain exactly 74 unique keys");
+        if(BLUEPRINT_VALUES.size() != 74 || !BLUEPRINT_VALUES.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config blueprint must contain every canonical setting exactly once");
+        if(SETTINGS.size() != 74 || !SETTINGS.keySet().equals(KEY_SET)) throw new IllegalStateException("Irongoon config metadata must contain every canonical setting exactly once");
     }
 
     private IrongoonConfigSchema() {}
@@ -125,6 +127,8 @@ public final class IrongoonConfigSchema {
         if(key.startsWith("monster") || key.startsWith("hpStatMonsters") || key.startsWith("speedStatMonsters") || key.startsWith("totalStatsMonsters") || key.startsWith("statsVariance") || key.startsWith("noElementMonsters")) return Section.MONSTER_STATS_AND_ELEMENTS;
         if(key.startsWith("shop")) return Section.SHOPS;
         if(key.equals("itemCarryLimit")) return Section.ITEMS;
+        if(key.startsWith("addition") && key.endsWith("Colour")) return Section.CHARACTER_ELEMENTS;
+        if(key.startsWith("battleCommand")) return Section.ENCOUNTERS;
         if(key.startsWith("battleStage") || key.startsWith("battleMusic") || key.startsWith("escapeChance")) return Section.ENCOUNTERS;
         if(key.startsWith("character")) return Section.CHARACTER_ELEMENTS;
         if(key.startsWith("battleParty") || key.startsWith("partyRecruitment") || key.equals("enableAllCharacters")) return Section.PARTY;
@@ -143,6 +147,7 @@ public final class IrongoonConfigSchema {
 
     private static Lifecycle lifecycle(final String key) {
         if(key.equals("enableAllCharacters") || key.equals("enableAllDragoons") || key.startsWith("partyRecruitment")) return Lifecycle.NEW_CAMPAIGN_ONLY;
+        if(key.endsWith("Colour") && key.startsWith("addition")) return Lifecycle.NEXT_OWNING_EVENT;
         if(key.startsWith("escapeChance")) return Lifecycle.INACTIVE;
         if(section(key) == Section.MONSTER_STATS_AND_ELEMENTS || key.startsWith("shop") || key.startsWith("item") || key.startsWith("battle")) return Lifecycle.NEXT_OWNING_EVENT;
         return Lifecycle.REBUILT_ON_LOAD;
@@ -258,6 +263,9 @@ public final class IrongoonConfigSchema {
             case "partyRecruitment" -> PartyRecruitment.class;
             case "partyRecruitmentReplacements" -> PartyRecruitmentReplacements.class;
             case "partyRecruitmentTemporaryRemovals" -> PartyRecruitmentTemporaryRemovals.class;
+            case "additionGuideColour" -> AdditionGuideColour.class;
+            case "additionCounterColour" -> AdditionCounterColour.class;
+            case "battleCommands" -> BattleCommands.class;
             case "battleParty" -> BattleParty.class;
             case "enableAllDragoons" -> EnableAllDragoons.class;
             case "dragoonElements" -> DragoonElements.class;
@@ -287,6 +295,7 @@ public final class IrongoonConfigSchema {
 
     private static Integer maximum(final String key) {
         if(!INTEGER_KEYS.contains(key)) return null;
+        if(key.startsWith("battleCommand")) return 100;
         if(key.equals("battlePartySize")) return 3;
         if(key.contains("Accuracy") || key.contains("StatusChance") || key.startsWith("escapeChance")) return 100;
         if(key.startsWith("hpStat") || key.startsWith("speedStat") || key.startsWith("totalStatsMonsters")) return Integer.MAX_VALUE - 20;

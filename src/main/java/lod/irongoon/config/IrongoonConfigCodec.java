@@ -240,6 +240,12 @@ public final class IrongoonConfigCodec {
         for(final String key : List.of("monsterDefenseFloor", "monsterMagicDefenseFloor", "itemCarryLimit")) {
             if(values.containsKey(key) && (Integer) values.get(key) < 0) throw new IllegalStateException(source + ": " + key + " must be non-negative");
         }
+        for(final String key : IrongoonConfigSchema.INTEGER_KEYS) {
+            if(!key.startsWith("battleCommand") && !key.startsWith("battleCharacterSwap")) continue;
+            final int value = (Integer) values.get(key);
+            final int max = IrongoonConfigSchema.setting(key).maximum();
+            if(value < 0 || value > max) throw invalid(source, key, "an integer between 0 and " + max);
+        }
         if(values.containsKey("battlePartySize")) {
             final int size = (Integer) values.get("battlePartySize");
             if(size < 1 || size > 3) throw new IllegalStateException(source + ": battlePartySize must be between 1 and 3");
@@ -287,6 +293,9 @@ public final class IrongoonConfigCodec {
                 case "partyRecruitment" -> PartyRecruitment.valueOf(value);
                 case "partyRecruitmentReplacements" -> PartyRecruitmentReplacements.valueOf(value);
                 case "partyRecruitmentTemporaryRemovals" -> PartyRecruitmentTemporaryRemovals.valueOf(value);
+                case "additionGuideColour" -> AdditionGuideColour.valueOf(value);
+                case "additionCounterColour" -> AdditionCounterColour.valueOf(value);
+                case "battleCommands" -> BattleCommands.valueOf(value);
                 case "battleParty" -> BattleParty.valueOf(value);
                 case "enableAllDragoons" -> EnableAllDragoons.valueOf(value);
                 case "dragoonElements" -> DragoonElements.valueOf(value);

@@ -35,6 +35,12 @@ Omitted recruitment settings default to stock behavior for existing profiles and
 
 For repeatable, headless checks against a matching SC distribution, build `assemble shadowJar`, then run `python tools/verify_party_recruitment.py --sc-distribution <SC distribution path>`. This runs actual SC script VM operations and binary save/load checks in an isolated directory under `build`; it does not replace visual gameplay QA.
 
+## Addition colours and battle commands
+
+In Character Elements, set `additionGuideColour` to `CHARACTER_ELEMENT` to follow the active character’s resolved element. Use `DRAGOON_ELEMENT` for their Dragoon element. Both the guide and `additionCounterColour` support `STOCK`, `RANDOM_CAMPAIGN` and `RANDOM_CHARACTER`. Counters also support `CONTRASTING` and `OPPOSING_ELEMENT`. Stock keeps your SC colours.
+
+In Encounters, choose `battleCommands: RANDOM_CAMPAIGN` to repeat a set of restrictions whenever you meet the same formation, or `RANDOM_BATTLE` for a fresh roll each fight. The default is `STOCK`. Each checked command has an independent percentage chance of being disabled. Zero excludes a command. The menu keeps the same rolls when reopened. Story and tutorial restrictions take priority, and basic attacks stay available when an offensive alternative is missing.
+
 # Builds & Releases
 
 ### [Latest Irongoon Build](https://github.com/Ink230/irongoon/releases/tag/irongoon-latest)

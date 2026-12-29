@@ -49,6 +49,7 @@ configurations {
 dependencies {
     // SC supplies the engine and these libraries when it loads the mod.
     compileOnly files(scEngineJar)
+    compileOnly 'org.joml:joml:1.10.8'
     compileOnly 'org.legendofdragoon:mod-loader:4.3.5'
     compileOnly 'org.apache.logging.log4j:log4j-api:2.26.1'
     compileOnly 'com.opencsv:opencsv:5.9'
